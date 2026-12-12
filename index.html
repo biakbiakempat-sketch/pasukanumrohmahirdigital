@@ -2973,6 +2973,8 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
       try{renderIncome()}catch(_){}
     }
   }
+  /* FIX 2026-12-13 anti-glitch: kalau loader sedang jalan, panggilan berikutnya menumpang (tidak load & render dobel) */
+  {const _rawRFS=refreshFromSupabase;let _busyRFS=null;refreshFromSupabase=function(){if(_busyRFS)return _busyRFS;_busyRFS=Promise.resolve(_rawRFS.apply(this,arguments)).finally(function(){_busyRFS=null});return _busyRFS};}
   window.umrohAdminRefreshBridge=refreshFromSupabase;
   window.finalAdminRefresh=refreshFromSupabase;
 
@@ -5232,5 +5234,22 @@ function boot(){bindMenuClose();if(currentRole==='admin')adminSyncV25();if(curre
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){bindMenuClose();if(currentRole==='admin')adminSyncV25();if(currentRole==='member')renderMemberClosingV25()}});
 setInterval(()=>{if(document.hidden)return;if(currentRole==='admin')adminSyncV25();if(currentRole==='member')renderMemberClosingV25()},5000);
+})();
+</script>
+<script id="antiGlitchRenderV26">
+/* FIX 2026-12-13 anti-glitch: banyak lapisan showPage/loader memanggil render yang sama 3-5x dalam 1 detik
+   sehingga tabel berkedip. Render admin digabung: beberapa panggilan beruntun -> 1x render (jeda 300ms). */
+(function(){
+  var NAMES=['renderAllAdmin','renderMembers','renderMembersV3','renderApproval','renderApprovalV3'];
+  function wrap(name){
+    var f=window[name];if(typeof f!=='function'||f.__antiGlitch)return;
+    var t=null,args=null;
+    var w=function(){args=arguments;if(t)clearTimeout(t);t=setTimeout(function(){t=null;try{f.apply(window,args)}catch(e){console.warn('[antiGlitch] '+name,e)}},300)};
+    w.__antiGlitch=true;w.__raw=f;window[name]=w;
+  }
+  function apply(){NAMES.forEach(wrap)}
+  apply();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);
+  window.addEventListener('load',function(){apply();setTimeout(apply,1500)});
 })();
 </script>
