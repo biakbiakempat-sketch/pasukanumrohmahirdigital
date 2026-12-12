@@ -3,6 +3,37 @@
 
 <html lang="id">
 <head>
+<script id="manualRefreshOnlyGuard">
+/* MANUAL REFRESH ONLY (2026-12-13)
+   Mematikan auto-refresh/polling & sync saat pindah tab. Data hanya dimuat ulang saat halaman di-refresh (F5)
+   atau setelah aksi simpan/hapus. Untuk kembali ke perilaku lama: hapus seluruh blok <script> ini.
+   Darurat tanpa edit kode: buka URL dengan ?autorefresh=1 */
+(function(){
+  if(/[?&]autorefresh=1(&|$)/.test(location.search))return;
+  var BLOCK=/refresh|sync|reload|load|realtime|checkPending|forceMemberPopup|showPopup|bindAdmin|renderMemberClosing/i;
+  var ALLOW=/unlockAdminUI|bindFinishV19|wasMember/;
+  var log=window.__manualRefreshBlocked=[];
+  var _si=window.setInterval.bind(window), _st=window.setTimeout.bind(window);
+  window.setInterval=function(fn,ms){
+    var src='';try{src=String(fn)}catch(e){}
+    if(typeof fn==='function'&&BLOCK.test(src)&&!ALLOW.test(src)){
+      var args=[].slice.call(arguments,2), d=+ms||0;
+      log.push({type:'interval',ms:d,src:src.replace(/\s+/g,' ').slice(0,110)});
+      /* jalan SEKALI saja (pengganti tick pertama) supaya load awal tetap lengkap, lalu berhenti */
+      if(d<=10000)_st(function(){try{fn.apply(window,args)}catch(e){console.warn('[manual-refresh] one-shot error',e)}},d);
+      return 0;
+    }
+    return _si.apply(null,arguments);
+  };
+  var EV={visibilitychange:1,focus:1,pageshow:1,storage:1};
+  var _ael=EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener=function(type,listener,opts){
+    if(EV[type]&&(this===window||this===document)){log.push({type:'event',event:type});return}
+    return _ael.call(this,type,listener,opts);
+  };
+  _ael.call(window,'load',function(){_st(function(){console.info('[manual-refresh] auto-refresh dimatikan. Diblokir:',log.length,'item. Lihat window.__manualRefreshBlocked')},12000)});
+})();
+</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Tracking Pasukan Umroh Mahir Digital</title>
