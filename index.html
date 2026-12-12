@@ -5272,7 +5272,11 @@ setInterval(()=>{if(document.hidden)return;if(currentRole==='admin')adminSyncV25
     var w=function(){args=arguments;if(t)clearTimeout(t);t=setTimeout(function(){t=null;try{f.apply(window,args)}catch(e){console.warn('[antiGlitch] '+name,e)}},300)};
     w.__antiGlitch=true;w.__raw=f;window[name]=w;
   }
-  function apply(){NAMES.forEach(wrap)}
+  /* FIX 2026-12-13 (member): halaman member di-render ulang 3-7x dalam ~300ms oleh beberapa versi renderer.
+     Halaman ditahan tak terlihat 350ms saat dibuka lalu muncul halus, jadi kedipan tidak terlihat. */
+  (function(){var st=document.createElement('style');st.id='pgSettleCssV26';st.textContent='.page{transition:opacity .15s ease}.page.pgSettling{opacity:0!important;transition:none}';(document.head||document.documentElement).appendChild(st)})();
+  function wrapShow(){var sp=window.showPage;if(typeof sp!=='function'||sp.__settle)return;var w=function(page){var r=sp.apply(this,arguments);try{if(typeof currentRole!=='undefined'&&currentRole==='member'){var el=document.getElementById('page-'+page);if(el){el.classList.add('pgSettling');clearTimeout(el.__pgSt);el.__pgSt=setTimeout(function(){el.classList.remove('pgSettling')},350)}}}catch(e){}return r};w.__settle=true;window.showPage=w}
+  function apply(){NAMES.forEach(wrap);wrapShow()}
   apply();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);
   window.addEventListener('load',function(){apply();setTimeout(apply,1500)});
