@@ -5341,6 +5341,40 @@ html body .navItem{font-size:15px}
   html body .reportMini{grid-template-columns:repeat(2,1fr)!important}
   html body .modal,html body .modalBox{max-width:calc(100vw - 20px)!important}
 }
+
+/* UX DESKTOP V28 (2026-12-13): presisi tampilan laptop/desktop untuk member + admin */
+@media(min-width:721px){
+  html body .content{padding:24px 28px 48px!important}
+  html body .title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+  html body .title h2{font-size:24px!important;line-height:1.25;margin:0 0 4px}
+  html body .title p{margin:0;font-size:15px!important}
+  html body .panel h3,html body .panel>b,html body .toolbar>b,html body .toolbar h3{font-size:17px!important;font-weight:800;text-transform:none;letter-spacing:0;margin:0 0 12px}
+  html body .panel{padding:20px!important;border-radius:14px}
+  html body .panel+.panel{margin-top:16px}
+  html body .kpi{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  html body #page-activity .two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important}
+  html body .reportMini,html body .closingSummary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;gap:14px!important}
+  html body .two{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+  html body .three{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  html body .leadFormGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 16px!important}
+  html body .card{min-width:0}
+  html body .card .num,html body .num{font-size:24px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body #myClosingOmset,html body [id*=Omset].num,html body [id*=omset].num{font-size:20px!important}
+  html body .card .label,html body div.label{line-height:1.3}
+  html body .field{min-width:0}
+  html body input:not([type=checkbox]):not([type=radio]),html body select{width:100%;height:46px;padding:0 14px!important;box-sizing:border-box;border-radius:10px}
+  html body textarea{width:100%;padding:12px 14px!important;box-sizing:border-box;border-radius:10px}
+  html body .filterBar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+  html body .filterBar .field{flex:1 1 160px}
+  html body .filterBar .btn{height:46px}
+  html body th{padding:12px 10px!important;text-align:left;vertical-align:middle}
+  html body td{padding:12px 10px!important;vertical-align:middle}
+  html body .top h1{font-size:20px!important}
+  html body .card.stat{display:flex;align-items:center;gap:12px}
+  html body .sidebar .navItem{display:flex;align-items:center;gap:6px;min-height:44px}
+  html body input[type=date]:not([type=checkbox]),html body input[type=time]:not([type=checkbox]),html body input[type=month]:not([type=checkbox]){padding:0 8px!important}
+}
+@media(min-width:1400px){html body .kpi{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 </style>
 <script id="uxLayerV27js">
 (function(){
