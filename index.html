@@ -1236,6 +1236,9 @@ else setTimeout(startAdminRealtimeV22,700);
     }catch(e){console.warn('Central member snapshot:',e)}
   }
 
+  /* FIX 2026-12-13: banyak blok memanggil window.loadMemberCentral (reload data member setelah simpan/hapus), tapi tidak pernah diekspos */
+  window.loadMemberCentral=loadMemberCentral;
+
   async function loadAdminCentral(){
     const centralConfig=window.__umrohCentralConfig||{}; /* FIX 2026-12-13: sebelumnya ReferenceError */
     if(currentRole!=='admin'||!S())return;
