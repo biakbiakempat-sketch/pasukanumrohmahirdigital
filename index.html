@@ -5427,3 +5427,64 @@ html body .navItem{font-size:15px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<style id="dashPagerV29css">
+.uxPgHide{display:none!important}
+/* panel sendirian di grid 2 kolom dibuat selebar halaman (Aktivitas Pasukan sebelumnya hanya setengah layar) */
+@media(min-width:721px){html body .two>.panel:only-child{grid-column:1/-1}}
+.uxPager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;color:#4a5878}
+.uxPager .uxPgLeft,.uxPager .uxPgRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.uxPager select{width:auto!important;min-width:84px;height:40px!important;min-height:40px!important;padding:0 10px!important;border:1px solid #d9e1ec;border-radius:10px;background:#fff;font-size:15px!important}
+.uxPager button{min-width:44px;height:40px;border:1px solid #d9e1ec;border-radius:10px;background:#fff;font-weight:800;font-size:16px;color:#172653;cursor:pointer}
+.uxPager button:disabled{opacity:.4;cursor:default}
+.uxPager .uxPgInfo{font-weight:700;color:#172653}
+@media(max-width:720px){.uxPager{justify-content:center}.uxPager .uxPgLeft,.uxPager .uxPgRight{width:100%;justify-content:center}}
+</style>
+<script id="dashPagerV29">
+/* FIX 2026-12-13: tabel "Aktivitas Pasukan" di Dashboard Admin dibuat per 10/30/50/100 baris (sebelumnya semua member tampil sekaligus) */
+(function(){
+  var KEY='uxDashActivityPageSize';
+  var size=10,page=1;
+  try{var v=Number(localStorage.getItem(KEY));if([10,30,50,100].indexOf(v)>=0)size=v}catch(e){}
+  function body(){return document.getElementById('dashActivityRows')}
+  function ensureUI(){
+    var tb=body();if(!tb)return null;
+    var wrap=tb.closest('.tableWrap')||tb.closest('table');if(!wrap)return null;
+    var ui=document.getElementById('dashActivityPager');
+    if(!ui){
+      ui=document.createElement('div');ui.id='dashActivityPager';ui.className='uxPager';
+      ui.innerHTML='<div class="uxPgLeft"><span>Tampilkan</span><select aria-label="Jumlah baris per halaman"><option value="10">10</option><option value="30">30</option><option value="50">50</option><option value="100">100</option></select><span>per halaman</span></div>'+
+        '<div class="uxPgRight"><span class="uxPgInfo"></span><button type="button" data-pg="prev" aria-label="Halaman sebelumnya">&#8249;</button><span class="uxPgNum"></span><button type="button" data-pg="next" aria-label="Halaman berikutnya">&#8250;</button></div>';
+      wrap.parentNode.insertBefore(ui,wrap.nextSibling);
+      var sel=ui.querySelector('select');sel.value=String(size);
+      sel.addEventListener('change',function(){size=Number(sel.value)||10;page=1;try{localStorage.setItem(KEY,String(size))}catch(e){}apply()});
+      ui.addEventListener('click',function(e){var b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;page+=b.getAttribute('data-pg')==='next'?1:-1;apply();try{wrap.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}});
+    }
+    return ui;
+  }
+  var applying=false;
+  function apply(){
+    var tb=body();if(!tb)return;var ui=ensureUI();if(!ui)return;
+    applying=true;
+    var rows=Array.prototype.filter.call(tb.children,function(r){return r.tagName==='TR'&&!r.querySelector('td[colspan]')});
+    var total=rows.length,pages=Math.max(1,Math.ceil(total/size));
+    if(page>pages)page=pages;if(page<1)page=1;
+    var start=(page-1)*size,end=start+size;
+    rows.forEach(function(r,i){r.classList.toggle('uxPgHide',i<start||i>=end)});
+    ui.style.display=total>10?'':'none';
+    ui.querySelector('.uxPgInfo').textContent=total?('Menampilkan '+(start+1)+'–'+Math.min(end,total)+' dari '+total+' member'):'';
+    ui.querySelector('.uxPgNum').textContent=page+' / '+pages;
+    ui.querySelector('[data-pg="prev"]').disabled=page<=1;
+    ui.querySelector('[data-pg="next"]').disabled=page>=pages;
+    if(ui.querySelector('select').value!==String(size))ui.querySelector('select').value=String(size);
+    applying=false;
+  }
+  var pend=false;
+  function schedule(){if(applying||pend)return;pend=true;setTimeout(function(){pend=false;apply()},0)}
+  function boot(){
+    var tb=body();if(!tb)return;
+    new MutationObserver(function(ms){if(ms.some(function(m){return m.type==='childList'}))schedule()}).observe(tb,{childList:true});
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
