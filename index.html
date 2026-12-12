@@ -1839,7 +1839,14 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
     if(!c)return false;
     try{
       const {data,error}=await c.from('program_configs').select('config_key,config_value');
-      if(error)throw error;
+      if(error){
+        /* FIX 2026-12-13: baca tabel ditolak -> ambil konfigurasi lewat RPC admin_config_get */
+        const r=await c.rpc('admin_config_get');
+        if(r.error||!r.data?.success)throw (r.error||error);
+        const cc=r.data.configs||{};
+        Object.keys(cc).forEach(k=>{if(Object.prototype.hasOwnProperty.call(centralConfig,k))centralConfig[k]=cc[k]});
+        return true;
+      }
       (data||[]).forEach(row=>{if(Object.prototype.hasOwnProperty.call(centralConfig,row.config_key))centralConfig[row.config_key]=row.config_value});
       return true;
     }catch(e){
@@ -2848,6 +2855,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
 
   async function refreshFromSupabase(){
     if(currentRole!=='admin')return;
+    const centralConfig=window.__umrohCentralConfig||{}; /* FIX 2026-12-13: sebelumnya ReferenceError */
     const c=C();if(!c)return;
     try{
       // MEMBER REGISTRY: direct Supabase table read is the first and independent step.
@@ -2884,10 +2892,24 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
         c.rpc('admin_config_get')
       ]);
 
-      const activities=ar.error?[]:(ar.data||[]);
-      const leads=lr.error?[]:(lr.data||[]);
-      const closings=cr.error?[]:(cr.data||[]);
-      const checklists=kr.error?[]:(kr.data||[]);
+      let activities=ar.error?[]:(ar.data||[]);
+      let leads=lr.error?[]:(lr.data||[]);
+      let closings=cr.error?[]:(cr.data||[]);
+      let checklists=kr.error?[]:(kr.data||[]);
+      /* FIX 2026-12-13: kalau baca tabel ditolak (permission denied), ambil dari RPC admin_dashboard_snapshot
+         supaya lead/closing/checklist tidak tampil kosong. */
+      if(ar.error||lr.error||cr.error||kr.error){
+        try{
+          const snap=await c.rpc('admin_dashboard_snapshot');
+          if(!snap.error&&snap.data?.success){
+            const d=snap.data;
+            if(ar.error&&Array.isArray(d.activities))activities=d.activities;
+            if(lr.error&&Array.isArray(d.leads))leads=d.leads;
+            if(cr.error&&Array.isArray(d.closings))closings=d.closings;
+            if(kr.error&&Array.isArray(d.checklists))checklists=d.checklists;
+          }else console.warn('Admin snapshot fallback:',snap.error||snap.data);
+        }catch(se){console.warn('Admin snapshot fallback:',se)}
+      }
       if(ar.error)console.warn('Admin activities sync:',ar.error);
       if(lr.error)console.warn('Admin leads sync:',lr.error);
       if(cr.error)console.warn('Admin closings sync:',cr.error);
@@ -5161,10 +5183,10 @@ async function adminSyncV25(){
   }
   const byA=new Map(),byL=new Map(),byC=new Map(),byK=new Map();
   activities.forEach(x=>{const k=String(x.member_id);if(!byA.has(k))byA.set(k,[]);byA.get(k).push({id:x.id,date:x.activity_date||'',day:Number(x.program_day||0),japri:Number(x.japri||0),follow:Number(x.follow_up||0),conv:Number(x.conversation||0),lead:Number(x.lead||0),offer:Number(x.offer||0),closing:Number(x.closing||0),referral:Number(x.referral||0),notes:x.notes||''})});
-  leads.forEach(x=>{const k=String(x.member_id);if(!byL.has(k))byL.set(k,[]);byL.get(k).push({...x})});
+  leads.forEach(x=>{const k=String(x.member_id);if(!byL.has(k))byL.set(k,[]);byL.get(k).push({...x,date:x.lead_date||'',time:x.lead_time||'',closing:x.closing||'Belum Closing',closingDate:x.closing_date||'',fu1Response:x.fu1_response||'',fu2Response:x.fu2_response||'',fu3Response:x.fu3_response||'',noClose:x.no_close||'',score:Number(x.score||0)})}); /* FIX 2026-12-13: samakan format lead */
   closings.forEach(x=>{const k=String(x.member_id);if(!byC.has(k))byC.set(k,[]);byC.get(k).push(dbC(x))});
   checklists.forEach(x=>{const k=String(x.member_id);if(!byK.has(k))byK.set(k,{});byK.get(k)[String(x.program_day)]=x.checks||{}});
-  window.members=(profiles||[]).filter(p=>p.role==='member').map(p=>{const id=String(p.id);return{id:p.id,name:p.name||'',username:p.username||'',wa:p.wa||'',role:'member',status:p.status||'pending',day:Number(p.day||0),registeredAt:p.registered_at||'-',approvedAt:p.approved_at||null,checks:byK.get(id)||{},sales:{},activityLog:byA.get(id)||[],leads:byL.get(id)||[],closingData:byC.get(id)||[]}});
+  window.members=(profiles||[]).filter(p=>p.role==='member').map(p=>{const id=String(p.id);return{id:p.id,name:p.name||'',username:p.username||'',wa:p.wa||'',role:'member',status:p.status||'pending',day:Number(p.day||0),registeredAt:p.registered_at||'-',approvedAt:p.approved_at||null,checks:byK.get(id)||{},sales:(byA.get(id)||[]).reduce((o,a)=>{if(a.day)o[a.day]={...a};return o},{}),activityLog:byA.get(id)||[],leads:byL.get(id)||[],closingData:byC.get(id)||[]}});
   members=window.members;
   if(typeof window.renderAllAdmin==='function')window.renderAllAdmin();
   if(typeof window.renderMembersV3==='function')window.renderMembersV3();
