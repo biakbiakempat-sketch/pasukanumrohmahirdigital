@@ -5,6 +5,10 @@
 <head>
 <script id="fmtDaftarV26">
 /* FIX 2026-12-13: kolom "Daftar" ditampilkan ringkas (tanggal + jam:menit WIB), data asli tidak diubah */
+/* FIX 2026-12-13: argumen onclick aman untuk UUID (sebelumnya JSON.stringify memakai kutip ganda di dalam onclick="..." -> tombol Edit/Hapus rusak) */
+function __jsArg(v){return "'"+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;')+"'"}
+/* FIX 2026-12-13: esc2 dipakai beberapa blok yang tidak punya definisinya (menu Closing member error) */
+if(typeof window.esc2!=='function')window.esc2=function(s){return String(s??'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]})};
 window.fmtDaftar=function(v){
   if(v==null||v===''||v==='-')return '-';
   var s=String(v);
@@ -1038,7 +1042,7 @@ function renderClosingTableV22(){
   const rows=Array.isArray(currentUser?.closingData)?currentUser.closingData.slice():[];
   rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   body.innerHTML=rows.length?rows.map(x=>{
-    const id=JSON.stringify(String(x.id));
+    const id=__jsArg(String(x.id));
     return '<tr>'+
       '<td>'+esc(x.date||'-')+'</td>'+
       '<td><b>'+esc(x.name||'-')+'</b></td>'+
@@ -1199,6 +1203,7 @@ else setTimeout(startAdminRealtimeV22,700);
   const notify=msg=>{try{if(typeof window.msg==='function')window.msg(msg,true)}catch(e){}};
 
   async function loadMemberCentral(){
+    const centralConfig=window.__umrohCentralConfig||{}; /* FIX 2026-12-13: sebelumnya ReferenceError */
     if(currentRole!=='member'||!currentUser||!token()||!S())return;
     try{
       const {data,error}=await S().rpc('member_dashboard_snapshot',{p_token:token()});
@@ -1232,6 +1237,7 @@ else setTimeout(startAdminRealtimeV22,700);
   }
 
   async function loadAdminCentral(){
+    const centralConfig=window.__umrohCentralConfig||{}; /* FIX 2026-12-13: sebelumnya ReferenceError */
     if(currentRole!=='admin'||!S())return;
     try{
       const {data,error}=await S().rpc('admin_dashboard_snapshot');
@@ -2536,7 +2542,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
   window.renderMyLeadsTable=function(){
     const rows=currentUser?.leads||[],body=$('myLeadRows');if(!body)return;
     body.innerHTML=rows.length?rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(l=>{
-      const id=JSON.stringify(String(l.id));
+      const id=__jsArg(String(l.id));
       return '<tr><td>'+esc(l.date)+'</td><td><b>'+esc(l.name)+'</b></td><td>'+esc(l.contact)+'</td><td>'+esc(l.source)+'</td><td>'+esc(l.response)+'</td><td>'+esc(l.plan)+'</td><td>'+esc(l.funnel)+'</td><td>'+esc(l.closing)+'</td><td><button class="btnMini" onclick="editLead('+id+')">Edit</button> <button class="btnMini" style="background:#fff0f0;color:#a33" onclick="deleteLead('+id+')">Hapus</button></td></tr>'
     }).join(''):'<tr><td colspan="9"><div class="empty">Belum ada lead. Klik "+ Lead Baru" untuk mulai.</div></td></tr>';
   };
@@ -2594,7 +2600,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
     if(typeof oldRenderClosing==='function')oldRenderClosing.apply(this,arguments);
     const rows=currentUser?.closingData||[],body=$('myClosingRows');if(!body)return;
     body.innerHTML=rows.length?rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{
-      const id=JSON.stringify(String(x.id));
+      const id=__jsArg(String(x.id));
       return '<tr><td>'+esc(x.date)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+Number(x.invoice||0)+'</td><td>'+Number(x.pax||0)+'</td><td>'+esc(x.travel)+'</td><td>'+esc(x.package)+'</td><td>Rp '+Number(x.omset||0).toLocaleString('id-ID')+'</td><td><button class="btnMini" onclick="editClosing('+id+')">Edit</button> <button class="btnMini danger" onclick="deleteClosing('+id+')">Hapus</button></td></tr>'
     }).join(''):'<tr><td colspan="8"><div class="empty">Belum ada data closing.</div></td></tr>';
   };
@@ -3207,7 +3213,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
       $('leadNoResp').textContent=rows.filter(l=>String(l.response||'').toLowerCase().includes('no respon')).length;
       $('leadClosing').textContent=rows.filter(l=>l.closing==='Closing').length;
       $('adminLeadRows').innerHTML=rows.length?rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(l=>{
-        const id=JSON.stringify(String(l.id)),mid=JSON.stringify(String(l.memberId));
+        const id=__jsArg(String(l.id)),mid=__jsArg(String(l.memberId));
         return '<tr><td>'+escA(l.member)+'</td><td>'+escA(l.date)+'</td><td><b>'+escA(l.name)+'</b></td><td>'+escA(l.contact)+'</td><td>'+escA(l.source)+'</td><td>'+escA(l.response)+'</td><td>'+escA(l.plan)+'</td><td>'+escA(l.funnel)+'</td><td>'+escA(l.closing)+'</td><td>'+Number(l.score||0)+'</td><td><button class="btnMini" onclick="editAdminLead('+mid+','+id+')">Edit</button> <button class="btnMini" style="background:#fff0f0;color:#a33" onclick="deleteAdminLead('+mid+','+id+')">Hapus</button></td></tr>';
       }).join(''):'<tr><td colspan="11"><div class="empty">Belum ada lead pada periode ini.</div></td></tr>';
     }catch(e){console.warn('Admin lead report:',e);if(typeof baseLeadReport==='function')baseLeadReport()}
@@ -3256,7 +3262,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
       const row=(member?.closingData||[]).find(x=>String(x.date)===String(date)&&String(x.name)===String(name));
       if(row){
         const td=document.createElement('td');
-        td.innerHTML='<button class="btnMini" onclick="adminEditClosing('+JSON.stringify(String(row.id))+')">Edit</button> <button class="btnMini" style="background:#fff0f0;color:#a33" onclick="adminDeleteClosing('+JSON.stringify(String(row.id))+')">Hapus</button>';
+        td.innerHTML='<button class="btnMini" onclick="adminEditClosing('+__jsArg(String(row.id))+')">Edit</button> <button class="btnMini" style="background:#fff0f0;color:#a33" onclick="adminDeleteClosing('+__jsArg(String(row.id))+')">Hapus</button>';
         tr.appendChild(td);
       }
     });
@@ -3271,7 +3277,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
   const S=()=>window.supabaseClient||null;
   const $m=id=>document.getElementById(id);
   const escM=v=>typeof esc2==='function'?esc2(v):String(v??'');
-  const safeId=v=>JSON.stringify(String(v??''));
+  const safeId=v=>__jsArg(String(v??''));
 
   async function adminRequired(){
     if(currentRole!=='admin'||!S()) throw new Error('Super Admin belum login.');
@@ -3486,7 +3492,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
   window.renderScheduleAdmin=function(){
     const arr=getSchedule().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     const el=$('scheduleAdminWrap');if(!el)return;
-    el.innerHTML=arr.length?arr.map(x=>'<div class="scheduleRow"><div><b>'+esc(x.name)+'</b></div><div>'+esc(x.date)+'</div><div><span class="pill">'+esc(x.mode)+'</span></div><div>'+(x.link?'<a target="_blank" href="'+esc(x.link)+'">Buka Link</a>':'<span class="muted">Tidak ada link</span>')+'</div><div><button class="btnMini" onclick="openScheduleForm('+JSON.stringify(String(x.id))+')">Edit</button> <button class="btnMini" onclick="deleteScheduleItem('+JSON.stringify(String(x.id))+')">Hapus</button></div></div>').join(''):'<div class="empty">Belum ada jadwal atau webinar.</div>';
+    el.innerHTML=arr.length?arr.map(x=>'<div class="scheduleRow"><div><b>'+esc(x.name)+'</b></div><div>'+esc(x.date)+'</div><div><span class="pill">'+esc(x.mode)+'</span></div><div>'+(x.link?'<a target="_blank" href="'+esc(x.link)+'">Buka Link</a>':'<span class="muted">Tidak ada link</span>')+'</div><div><button class="btnMini" onclick="openScheduleForm('+__jsArg(String(x.id))+')">Edit</button> <button class="btnMini" onclick="deleteScheduleItem('+__jsArg(String(x.id))+')">Hapus</button></div></div>').join(''):'<div class="empty">Belum ada jadwal atau webinar.</div>';
   };
 })();
 </script>
@@ -3635,7 +3641,7 @@ async function finishV24(){if(window.__finishV24Busy)return;if(currentRole!=='me
 function renderV24(){if(currentRole!=='member'||!currentUser)return;const root=document.getElementById('page-program');if(!root)return;const d=Math.max(1,Number(currentUser.day||1)),ts=tasks(d),st=checks(d),p=pct(d);root.innerHTML='<div class="title"><div><h2>☑ Checklist & SOP Program</h2><p>Data checklist tersimpan terpusat di Supabase.</p></div></div><div class="panel memberChecklistV15"><div class="notice"><b>Hari '+d+'/60</b> • Progress checklist: <b>'+p+'%</b></div><div style="margin-top:10px">'+(ts.length?ts.map((x,i)=>'<label class="memberTaskV24"><input type="checkbox" data-v24-check="'+i+'" '+(st[i]===true?'checked':'')+'><div><b>'+esc(x)+'</b></div></label>').join(''):'<div class="empty">Belum ada tugas checklist untuk Hari '+d+'.</div>')+'</div><button id="memberFinishDayV16" type="button" class="btn memberFinishV24" '+(p>=100&&d<60?'':'disabled')+'>Selesaikan Hari Ini & Buka Hari Berikutnya →</button><div class="notice" style="margin-top:10px">'+(p>=100?(d<60?'Checklist 100%. Tombol buka hari berikutnya aktif.':'Program 60 hari selesai.'):'Checklist harus 100% untuk membuka hari berikutnya.')+'</div></div>';root.querySelectorAll('[data-v24-check]').forEach(inp=>inp.addEventListener('change',()=>saveCheck(d,Number(inp.dataset.v24Check),inp.checked,inp)));const b=document.getElementById('memberFinishDayV16');if(b)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();finishV24()})}
 window.__memberChecklistRenderV16=renderV24;window.__finishMemberDayV24=finishV24;window.__finishMemberDayV19=finishV24;window.__finishMemberDayV17=finishV24;window.__finishMemberDayV16=finishV24;window.__finishMemberDayV15=finishV24;window.finishMemberDay=finishV24;
 const oldShow=window.showPage;window.showPage=function(page){const r=typeof oldShow==='function'?oldShow.apply(this,arguments):undefined;if(currentRole==='member'&&page==='program')setTimeout(renderV24,40);return r};
-window.renderMemberClosing=function(){if(currentRole!=='member'||!currentUser)return;const rows=Array.isArray(currentUser.closingData)?currentUser.closingData.slice():[],body=document.getElementById('myClosingRows');if(!body)return;rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const el=id=>document.getElementById(id),inv=rows.reduce((n,x)=>n+Number(x.invoice||0),0),pax=rows.reduce((n,x)=>n+Number(x.pax||0),0),om=rows.reduce((n,x)=>n+Number(x.omset||0),0);if(el('myClosingInvoices'))el('myClosingInvoices').textContent=inv;if(el('myClosingPax'))el('myClosingPax').textContent=pax;if(el('myClosingOmset'))el('myClosingOmset').textContent='Rp '+om.toLocaleString('id-ID');if(el('myClosingCount'))el('myClosingCount').textContent=rows.length;body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.date||'-')+'</td><td><b>'+esc(x.name||'-')+'</b></td><td>'+Number(x.invoice||0)+'</td><td>'+Number(x.pax||0)+'</td><td>'+esc(x.travel||'-')+'</td><td>'+esc(x.package||'-')+'</td><td>Rp '+Number(x.omset||0).toLocaleString('id-ID')+'</td><td><button class="btnMini" type="button" onclick="editClosing('+JSON.stringify(String(x.id))+')">Edit</button> <button class="btnMini danger" type="button" onclick="deleteClosing('+JSON.stringify(String(x.id))+')">Hapus</button></td></tr>').join(''):'<tr><td colspan="8"><div class="empty">Belum ada data closing.</div></td></tr>'};
+window.renderMemberClosing=function(){if(currentRole!=='member'||!currentUser)return;const rows=Array.isArray(currentUser.closingData)?currentUser.closingData.slice():[],body=document.getElementById('myClosingRows');if(!body)return;rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const el=id=>document.getElementById(id),inv=rows.reduce((n,x)=>n+Number(x.invoice||0),0),pax=rows.reduce((n,x)=>n+Number(x.pax||0),0),om=rows.reduce((n,x)=>n+Number(x.omset||0),0);if(el('myClosingInvoices'))el('myClosingInvoices').textContent=inv;if(el('myClosingPax'))el('myClosingPax').textContent=pax;if(el('myClosingOmset'))el('myClosingOmset').textContent='Rp '+om.toLocaleString('id-ID');if(el('myClosingCount'))el('myClosingCount').textContent=rows.length;body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.date||'-')+'</td><td><b>'+esc(x.name||'-')+'</b></td><td>'+Number(x.invoice||0)+'</td><td>'+Number(x.pax||0)+'</td><td>'+esc(x.travel||'-')+'</td><td>'+esc(x.package||'-')+'</td><td>Rp '+Number(x.omset||0).toLocaleString('id-ID')+'</td><td><button class="btnMini" type="button" onclick="editClosing('+__jsArg(String(x.id))+')">Edit</button> <button class="btnMini danger" type="button" onclick="deleteClosing('+__jsArg(String(x.id))+')">Hapus</button></td></tr>').join(''):'<tr><td colspan="8"><div class="empty">Belum ada data closing.</div></td></tr>'};
 window.__finalMemberUiV24=true;
 })();
 </script></body>
@@ -4874,7 +4880,7 @@ window.umrohAdminRefreshBridge=async function(){
 window.renderMembers=function(){
  const body=document.getElementById('memberRows');if(!body)return;
  const q=(document.getElementById('memberSearch')?.value||'').toLowerCase().trim(),rows=(window.members||members||[]).filter(m=>(String(m.name||'')+' '+String(m.username||'')+' '+String(m.wa||'')).toLowerCase().includes(q)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
- const idArg=id=>JSON.stringify(String(id));
+ const idArg=id=>__jsArg(String(id));
  body.innerHTML=rows.length?rows.map(m=>{
   const d=Math.max(1,Number(m.day||1)),cp=pct(m,d),dayPct=Math.round(Math.max(0,Math.min(60,Number(m.day||0)))/60*100),id=idArg(m.id);
   return '<tr data-member-id="'+esc(m.id)+'" style="cursor:pointer"><td><b>'+esc(m.name)+'</b></td><td>'+esc(m.username)+'</td><td><a target="_blank" href="'+(typeof waUrl==='function'?waUrl(m.wa):'#')+'" onclick="event.stopPropagation()">'+esc(m.wa)+'</a></td><td><span class="status '+(m.status==='approved'?'active':'pending')+'">'+(m.status==='approved'?'AKTIF':'PENDING')+'</span></td><td>'+esc(window.fmtDaftar(m.registeredAt))+'</td><td>'+Number(m.day||0)+'/60</td><td><b>Hari '+dayPct+'%</b><br><span class="small">Checklist H'+d+': '+cp+'%</span><div class="pctBar"><span style="width:'+cp+'%"></span></div></td><td>'+totalLead(m)+'</td><td>'+totalClosing(m)+'</td><td><button class="btnMini" onclick="event.stopPropagation();window.adminEditMember('+id+')">Edit</button> <button class="btnMini" style="background:#fff0f0;color:#a33" onclick="event.stopPropagation();window.deleteMember('+id+')">Hapus</button></td></tr>';
@@ -5234,7 +5240,7 @@ function renderMemberClosingV25(){
  const inv=rows.reduce((n,x)=>n+Number(x.invoice||0),0),pax=rows.reduce((n,x)=>n+Number(x.pax||0),0),om=rows.reduce((n,x)=>n+Number(x.omset||0),0);
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
  set('myClosingInvoices',inv);set('myClosingPax',pax);set('myClosingOmset','Rp '+money(om));set('myClosingCount',rows.length);
- body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.date||'-')+'</td><td><b>'+esc(x.name||'-')+'</b></td><td>'+Number(x.invoice||0)+'</td><td>'+Number(x.pax||0)+'</td><td>'+esc(x.travel||'-')+'</td><td>'+esc(x.package||'-')+'</td><td>Rp '+money(x.omset)+'</td><td>'+ (typeof editClosing==='function'?'<button class="btnMini" type="button" onclick="editClosing('+JSON.stringify(String(x.id))+')">Edit</button> ':'') + (typeof deleteClosing==='function'?'<button class="btnMini danger" type="button" onclick="deleteClosing('+JSON.stringify(String(x.id))+')">Hapus</button>':'')+'</td></tr>').join(''):'<tr><td colspan="8"><div class="empty">Belum ada data closing.</div></td></tr>';
+ body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.date||'-')+'</td><td><b>'+esc(x.name||'-')+'</b></td><td>'+Number(x.invoice||0)+'</td><td>'+Number(x.pax||0)+'</td><td>'+esc(x.travel||'-')+'</td><td>'+esc(x.package||'-')+'</td><td>Rp '+money(x.omset)+'</td><td>'+ (typeof editClosing==='function'?'<button class="btnMini" type="button" onclick="editClosing('+__jsArg(String(x.id))+')">Edit</button> ':'') + (typeof deleteClosing==='function'?'<button class="btnMini danger" type="button" onclick="deleteClosing('+__jsArg(String(x.id))+')">Hapus</button>':'')+'</td></tr>').join(''):'<tr><td colspan="8"><div class="empty">Belum ada data closing.</div></td></tr>';
 }
 window.renderMemberClosing=renderMemberClosingV25;
 
