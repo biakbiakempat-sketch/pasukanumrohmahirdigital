@@ -5282,3 +5282,114 @@ setInterval(()=>{if(document.hidden)return;if(currentRole==='admin')adminSyncV25
   window.addEventListener('load',function(){apply();setTimeout(apply,1500)});
 })();
 </script>
+<style id="uxLayerV27">
+/* UX LAYER V27 (2026-12-13): tulisan lebih besar, tombol ramah jari, tabel jadi kartu di HP, menu ☰ di HP.
+   Hanya tampilan; tidak mengubah logika/data. Untuk kembali: hapus blok style uxLayerV27 dan script uxLayerV27js. */
+html body{-webkit-text-size-adjust:100%}
+html body label{font-size:14px!important}
+html body .field label{font-weight:700;color:#24345f}
+html body th{font-size:13.5px!important;letter-spacing:.2px}
+html body td{font-size:14.5px!important;line-height:1.45}
+html body small,html body .small,html body .muted,html body span.muted,html body div.muted,html body p.muted{font-size:14px!important}
+html body div.label,html body .card .label,html body .closingCard .label{font-size:13.5px!important}
+html body p,html body .notice,html body .empty,html body .mutedBox{font-size:15px!important;line-height:1.55}
+html body .pill,html body span.small,html body .role{font-size:13px!important}
+html body h4{font-size:16px!important}
+html body .infoItem{font-size:14px!important}
+html body .btn{font-size:15px!important;min-height:44px}
+html body .btnMini{font-size:14px!important;min-height:38px;padding:8px 14px!important;border-radius:10px}
+html body .reportTab{font-size:14px!important;min-height:40px}
+html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea{font-size:16px!important;min-height:46px}
+html body textarea{min-height:92px}
+html body input[type=checkbox]{width:22px;height:22px;cursor:pointer}
+html body .memberDayNavV15 button,html body .dayBtn{font-size:15px!important;min-height:44px}
+html body .navItem{font-size:15px}
+#uxMenuOverlay{display:none}
+@media(max-width:720px){
+  html body .sidebar{position:sticky!important;top:0;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;padding:6px 10px!important;min-height:58px;width:100%!important;overflow:visible!important}
+  html body .sidebar .brand,html body .sidebar #roleBadge,html body .sidebar .role{display:none!important}
+  html body #mobileMenuToggle{display:flex!important;align-items:center;gap:12px;width:100%!important;margin:0!important;border:0!important;background:transparent!important;font-size:0!important;padding:6px 2px!important;min-height:46px;color:#fff}
+  html body #mobileMenuToggle::before{content:'\2630';font-size:24px;line-height:1;flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.12)}
+  html body #mobileMenuToggle::after{content:attr(data-ux-title);font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body #memberNav.mobile-menu-open,html body #adminNav.mobile-menu-open{position:fixed!important;top:58px;left:0;bottom:0;width:min(84vw,320px);margin:0!important;border:0!important;border-radius:0 18px 18px 0!important;overflow-y:auto;z-index:1002;background:#0b1060!important;padding:10px!important;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  html body #memberNav .navItem,html body #adminNav .navItem{font-size:16px!important;padding:14px!important;min-height:50px;display:flex;align-items:center}
+  #uxMenuOverlay{position:fixed;left:0;right:0;top:58px;bottom:0;background:rgba(5,9,40,.45);z-index:1001}
+  body.uxMenuOpen #uxMenuOverlay{display:block}
+  html body .top{padding:12px 14px!important}
+  html body .top h1{font-size:15px!important;line-height:1.3;margin:0}
+  html body .top small{display:none!important}
+  html body .content{padding:14px 12px 70px!important}
+  html body .title{flex-wrap:wrap;gap:10px}
+  html body .title h2{font-size:22px!important}
+  html body .tableWrap{overflow:visible!important}
+  html body table{min-width:0!important;border-collapse:separate!important}
+  html body table thead{display:none!important}
+  html body table tbody tr{display:block;background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:4px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  html body table tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:10px 0!important;border:0!important;border-bottom:1px solid #eef2f7!important;font-size:15px!important;text-align:right;word-break:break-word}
+  html body table tbody td:last-child{border-bottom:0!important}
+  html body table tbody td[data-label]::before{content:attr(data-label);font-weight:700;color:#6b7896;font-size:13.5px;text-align:left;flex:0 0 42%;max-width:42%}
+  html body table tbody td.uxActions{justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:12px!important}
+  html body table tbody td.uxActions::before{display:none}
+  html body table tbody td.uxActions .btnMini{min-height:42px;flex:1 1 40%}
+  html body table tbody td[colspan]{display:block;text-align:center}
+  html body table tbody td[colspan]::before{display:none}
+  html body .leadFormGrid,html body .two,html body .three{grid-template-columns:1fr!important}
+  html body .memberDayNavV15{display:flex!important;overflow-x:auto;gap:8px!important;padding:4px 2px 10px!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  html body .memberDayNavV15 button{flex:0 0 52px;min-height:48px;scroll-snap-align:center;font-size:16px!important}
+  html body .dayGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  html body .filterBar .field{min-width:100%!important}
+  html body .reportMini{grid-template-columns:repeat(2,1fr)!important}
+  html body .modal,html body .modalBox{max-width:calc(100vw - 20px)!important}
+}
+</style>
+<script id="uxLayerV27js">
+(function(){
+  function labelTables(){
+    var tables=document.querySelectorAll('#app table');
+    for(var t=0;t<tables.length;t++){
+      var tb=tables[t],ths=tb.querySelectorAll('thead th');if(!ths.length)continue;
+      var heads=[];for(var i=0;i<ths.length;i++){var span=Number(ths[i].getAttribute('colspan')||1);for(var k=0;k<span;k++)heads.push(ths[i].textContent.trim())}
+      var rows=tb.querySelectorAll('tbody tr');
+      for(var r=0;r<rows.length;r++){
+        var tds=rows[r].children,col=0;
+        for(var c=0;c<tds.length;c++){
+          var td=tds[c];if(td.tagName!=='TD'){continue}
+          if(td.hasAttribute('colspan')&&Number(td.getAttribute('colspan'))>1){col+=Number(td.getAttribute('colspan'));continue}
+          var lab=heads[col]||'';if(td.getAttribute('data-label')!==lab)td.setAttribute('data-label',lab);
+          var onlyButtons=td.querySelector('button')&&!Array.prototype.some.call(td.childNodes,function(n){return (n.nodeType===3&&n.textContent.trim())||(n.nodeType===1&&n.tagName!=='BUTTON')});
+          if(onlyButtons&&!td.classList.contains('uxActions'))td.classList.add('uxActions');
+          col++;
+        }
+      }
+    }
+  }
+  function syncTitle(){
+    var tg=document.getElementById('mobileMenuToggle');if(!tg)return;
+    var act=document.querySelector('#memberNav:not(.hidden) .navItem.active,#adminNav:not(.hidden) .navItem.active')||document.querySelector('.navItem.active[data-page]');
+    var t=act?act.textContent.replace(/\s+/g,' ').trim():'Menu';
+    if(tg.getAttribute('data-ux-title')!==t)tg.setAttribute('data-ux-title',t);
+  }
+  function anyOpen(){return !!document.querySelector('#memberNav.mobile-menu-open,#adminNav.mobile-menu-open')}
+  function syncOverlay(){document.body.classList.toggle('uxMenuOpen',anyOpen())}
+  function closeMenu(){
+    try{if(typeof window.__closeUmrohMenusV25==='function')window.__closeUmrohMenusV25()}catch(e){}
+    document.querySelectorAll('#memberNav,#adminNav').forEach(function(n){n.classList.remove('mobile-menu-open')});
+    var tg=document.getElementById('mobileMenuToggle');if(tg)tg.setAttribute('aria-expanded','false');
+    syncOverlay();
+  }
+  var pending=false;
+  function tidyNav(){document.querySelectorAll('#memberNav,#adminNav').forEach(function(n){var lo=n.querySelector('.mobileLogout');if(lo&&n.lastElementChild!==lo)n.appendChild(lo)})}
+  var lastDayKey='';
+  function centerDay(){var nav=document.querySelector('#page-program.active .memberDayNavV15');if(!nav||window.innerWidth>720)return;var a=nav.querySelector('button.active');if(!a)return;var key=a.textContent;if(key===lastDayKey&&nav.__uxCentered)return;lastDayKey=key;nav.__uxCentered=true;nav.scrollLeft=a.offsetLeft-nav.clientWidth/2+a.clientWidth/2}
+  function run(){pending=false;try{labelTables();syncTitle();syncOverlay();tidyNav();centerDay()}catch(e){}}
+  function schedule(){if(pending)return;pending=true;(window.requestAnimationFrame||setTimeout)(run)}
+  function boot(){
+    if(!document.getElementById('uxMenuOverlay')){var ov=document.createElement('div');ov.id='uxMenuOverlay';ov.addEventListener('click',closeMenu);document.body.appendChild(ov)}
+    var app=document.getElementById('app')||document.body;
+    new MutationObserver(schedule).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#memberNav .navItem,#adminNav .navItem')&&window.innerWidth<=720)setTimeout(closeMenu,0)},true);
+    run();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
