@@ -5753,3 +5753,78 @@ html body .navItem{font-size:15px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+
+<!-- ============================================================
+     FIX POP UP TIMEOUT — 2026-12-13
+     Masalah: gambar Pop Up disimpan sebagai base64 penuh (bisa >3 MB)
+     ke config Supabase -> "canceling statement due to statement timeout",
+     dan semua member ikut men-download data sebesar itu.
+     Solusi: kompres gambar di browser sebelum disimpan
+     (maks 1200 px sisi terpanjang, JPEG). Pop Up lama yang gambarnya
+     besar ikut dikompres saat disimpan ulang.
+   ============================================================ -->
+<script id="popupImageCompressV1">
+(function(){
+  'use strict';
+  var MAX_DIM=1200, QUALITY=0.82, LIMIT=350*1024; /* gambar > 350 KB dikompres */
+
+  function loadImg(src){return new Promise(function(ok,fail){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){fail(new Error('Gambar tidak bisa dibaca.'))};i.src=src})}
+  function readFile(f){return new Promise(function(ok,fail){var r=new FileReader();r.onload=function(e){ok(e.target.result)};r.onerror=function(){fail(r.error)};r.readAsDataURL(f)})}
+
+  async function compressDataUrl(dataUrl){
+    var img=await loadImg(dataUrl);
+    var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+    var scale=Math.min(1,MAX_DIM/Math.max(w,h));
+    var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+    var c=document.createElement('canvas');c.width=cw;c.height=ch;
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cw,ch); /* PNG transparan -> latar putih */
+    x.imageSmoothingQuality='high';x.drawImage(img,0,0,cw,ch);
+    var q=QUALITY,out=c.toDataURL('image/jpeg',q);
+    while(out.length>600*1024&&q>0.5){q-=0.1;out=c.toDataURL('image/jpeg',q)}
+    return out.length<dataUrl.length?out:dataUrl;
+  }
+  function dataUrlToFile(dataUrl,name){
+    var p=dataUrl.split(','),bin=atob(p[1]),n=bin.length,u=new Uint8Array(n);
+    while(n--)u[n]=bin.charCodeAt(n);
+    return new File([u],String(name||'popup').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'});
+  }
+
+  function install(){
+    var base=window.savePopupItem;
+    if(typeof base!=='function'||base.__compressWrapped)return false;
+    var wrapped=async function(){
+      var btnArgs=arguments,self=this;
+      try{
+        var input=document.getElementById('popImage');
+        var file=input&&input.files&&input.files[0];
+        if(file&&/^image\//i.test(file.type)&&file.size>LIMIT){
+          var small=await compressDataUrl(await readFile(file));
+          if(small.length<file.size*1.37){
+            var dt=new DataTransfer();dt.items.add(dataUrlToFile(small,file.name));input.files=dt.files;
+          }
+        }else if(!file){
+          /* edit tanpa upload ulang: kecilkan gambar lama yang terlalu besar */
+          var raw=(document.getElementById('popId')||{}).value||'';
+          var cfg=window.__umrohCentralConfig||{};
+          var arr=Array.isArray(cfg.popups)?cfg.popups:[];
+          var it=arr.find(function(p){return String(p.id)===String(raw)});
+          if(it&&typeof it.image==='string'&&it.image.indexOf('data:image')===0&&it.image.length>LIMIT){
+            it.image=await compressDataUrl(it.image);
+          }
+        }
+      }catch(e){console.warn('Kompres Pop Up:',e)}
+      return base.apply(self,btnArgs);
+    };
+    wrapped.__compressWrapped=true;
+    window.savePopupItem=wrapped;
+    return true;
+  }
+  window.__compressPopupDataUrl=compressDataUrl;
+  if(!install()){
+    var tries=0,t=setInterval(function(){if(install()||++tries>40)clearInterval(t)},250);
+  }
+  /* kalau ada blok lain yang mendefinisikan ulang savePopupItem setelah ini, pasang lagi */
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(install,0)});
+  window.addEventListener('load',function(){setTimeout(install,0)});
+})();
+</script>
