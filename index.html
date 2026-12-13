@@ -5930,3 +5930,124 @@ html body .navItem{font-size:15px}
   },1000);
 })();
 </script>
+
+<!-- ============================================================
+     TEMA MEMBER V1 (2026-12-13): biru cerah + putih + kuning
+     Hanya tampilan untuk akun MEMBER (Super Admin tidak berubah).
+     Tidak mengubah logika/data. Untuk kembali ke tampilan lama:
+     hapus blok style "memberThemeV1" dan script "memberThemeV1Js" di bawah ini.
+   ============================================================ -->
+<style id="memberThemeV1">
+html body.mtheme{
+  --mt-blue:#1d6bff; --mt-blue2:#0a4fe0; --mt-blue3:#0b3aa8; --mt-sky:#e9f2ff; --mt-sky2:#d6e6ff;
+  --mt-yellow:#ffc928; --mt-yellow2:#f5a900; --mt-ysoft:#fff5d1; --mt-ink:#0d2357; --mt-muted:#5f7196;
+  --mt-line:#dbe7ff; --mt-shadow:0 10px 28px rgba(29,107,255,.10); --mt-radius:18px;
+  background:linear-gradient(180deg,#f3f8ff 0%,#eef5ff 60%,#fdfbf3 100%)!important;color:var(--mt-ink)!important;
+}
+/* ---------- SIDEBAR ---------- */
+html body.mtheme .sidebar{background:linear-gradient(165deg,#2b7bff 0%,#1d6bff 45%,#0a4fe0 100%)!important;box-shadow:6px 0 30px rgba(10,79,224,.18)}
+html body.mtheme .sidebar::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,40,.35),rgba(255,201,40,0) 70%);pointer-events:none}
+html body.mtheme .sidebar .brand{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)!important;border-radius:20px;margin:0 6px 14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+html body.mtheme .sidebar .role{background:var(--mt-yellow)!important;color:var(--mt-ink)!important;border:0!important;font-weight:800!important;letter-spacing:.8px;font-size:12.5px!important;padding:7px!important;margin:4px 14px 16px!important;box-shadow:0 6px 16px rgba(245,169,0,.35)}
+html body.mtheme #memberNav .navItem{font-size:17px!important;font-weight:650;color:#fff!important;padding:14px 16px!important;margin:6px 4px!important;border-radius:14px!important;border-left:0!important;display:flex;align-items:center;gap:8px;min-height:52px;transition:background .18s,transform .18s,box-shadow .18s;letter-spacing:.1px}
+html body.mtheme #memberNav .navItem:hover{background:rgba(255,255,255,.16)!important;transform:translateX(3px)}
+html body.mtheme #memberNav .navItem.active{background:#fff!important;color:var(--mt-blue2)!important;font-weight:800;box-shadow:0 10px 22px rgba(6,40,130,.28);position:relative;padding-left:20px!important}
+html body.mtheme #memberNav .navItem.active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:6px;border-radius:0 6px 6px 0;background:var(--mt-yellow)}
+html body.mtheme #memberNav .mobileLogout{color:#fff3c4!important}
+html body.mtheme .sidebar .sep{background:rgba(255,255,255,.22)!important}
+/* ---------- HEADER ---------- */
+html body.mtheme .top{background:#fff!important;color:var(--mt-ink)!important;border-bottom:1px solid var(--mt-line);box-shadow:0 4px 18px rgba(13,35,87,.06);position:relative}
+html body.mtheme .top::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--mt-blue),var(--mt-yellow) 70%,var(--mt-yellow2))}
+html body.mtheme .top h1{color:var(--mt-blue3)!important;font-weight:900;letter-spacing:.3px}
+html body.mtheme .top small{color:var(--mt-muted)!important;opacity:1!important}
+html body.mtheme .top .avatar{background:linear-gradient(135deg,var(--mt-yellow),var(--mt-yellow2))!important;color:var(--mt-ink)!important;font-weight:900;box-shadow:0 6px 14px rgba(245,169,0,.35)}
+html body.mtheme .top .user b{color:var(--mt-ink)}
+html body.mtheme .top .user small{color:var(--mt-muted)!important}
+html body.mtheme .top .user .btn{background:var(--mt-sky)!important;color:var(--mt-blue2)!important;border:1px solid var(--mt-sky2)!important;box-shadow:none!important}
+/* ---------- KONTEN ---------- */
+html body.mtheme .content{position:relative}
+html body.mtheme .page .title h2{color:var(--mt-ink)!important;font-weight:900!important;font-size:28px!important;letter-spacing:-.3px;position:relative;padding-bottom:10px}
+html body.mtheme .page .title h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--mt-yellow),var(--mt-yellow2))}
+html body.mtheme .page .title p{color:var(--mt-muted)!important;font-size:15px!important}
+html body.mtheme .page .panel,html body.mtheme .page .card,html body.mtheme #memberVideoSection{background:#fff!important;border:1px solid var(--mt-line)!important;border-radius:var(--mt-radius)!important;box-shadow:var(--mt-shadow)!important}
+html body.mtheme .page .panel{padding:20px!important}
+html body.mtheme .page .panel h3,html body.mtheme #memberVideoSection .vmHead h3{color:var(--mt-ink)!important;font-weight:850;font-size:19px!important;display:flex;align-items:center;gap:8px}
+html body.mtheme .page .muted,html body.mtheme #memberVideoSection .vmHead p{color:var(--mt-muted)!important}
+/* KPI */
+html body.mtheme .kpi .card.stat{position:relative;overflow:hidden;padding:18px!important;transition:transform .18s,box-shadow .18s}
+html body.mtheme .kpi .card.stat:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(29,107,255,.16)!important}
+html body.mtheme .kpi .card.stat::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mt-blue),#5aa0ff)}
+html body.mtheme .kpi .card.stat:nth-child(even)::before{background:linear-gradient(90deg,var(--mt-yellow),var(--mt-yellow2))}
+html body.mtheme .kpi .card.stat .icon{width:50px!important;height:50px!important;border-radius:16px!important;background:var(--mt-sky)!important;font-size:22px;color:var(--mt-blue2)!important}
+html body.mtheme .kpi .card.stat:nth-child(even) .icon{background:var(--mt-ysoft)!important}
+html body.mtheme .kpi .label{color:var(--mt-muted)!important;font-weight:800!important;letter-spacing:.6px;font-size:13px!important}
+html body.mtheme .kpi .num{color:var(--mt-blue2)!important;font-weight:900!important;font-size:28px!important}
+html body.mtheme .kpi .card.stat:nth-child(even) .num{color:#c98a00!important}
+/* Tombol & input */
+html body.mtheme .page .btn{background:linear-gradient(135deg,var(--mt-blue),var(--mt-blue2))!important;color:#fff!important;border:0!important;border-radius:14px!important;font-weight:800!important;box-shadow:0 8px 18px rgba(29,107,255,.28)!important;transition:transform .15s,box-shadow .15s}
+html body.mtheme .page .btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(29,107,255,.34)!important}
+html body.mtheme .page .btnMini{background:var(--mt-sky)!important;color:var(--mt-blue2)!important;border:1px solid var(--mt-sky2)!important;font-weight:800!important}
+html body.mtheme .page .btnMini.danger,html body.mtheme .page .btn.danger{background:#ffeceb!important;color:#c53030!important;border-color:#ffd2cf!important;box-shadow:none!important}
+html body.mtheme .page input:not([type=checkbox]):not([type=radio]),html body.mtheme .page select,html body.mtheme .page textarea{border:1.5px solid var(--mt-line)!important;border-radius:12px!important;background:#fbfdff!important;color:var(--mt-ink)!important}
+html body.mtheme .page input:focus,html body.mtheme .page select:focus,html body.mtheme .page textarea:focus{outline:none!important;border-color:var(--mt-blue)!important;box-shadow:0 0 0 4px rgba(29,107,255,.15)!important;background:#fff!important}
+html body.mtheme .page input[type=checkbox]{accent-color:var(--mt-blue)}
+html body.mtheme .page label{color:var(--mt-ink)}
+/* Progress, notice, tabel */
+html body.mtheme .page .progress{background:var(--mt-sky)!important;height:12px!important}
+html body.mtheme .page .progress>div{background:linear-gradient(90deg,var(--mt-blue),#4b93ff 55%,var(--mt-yellow))!important}
+html body.mtheme .page .notice{background:var(--mt-ysoft)!important;color:#6b4e00!important;border:1px solid #ffe49a!important;border-radius:14px!important}
+html body.mtheme .page .empty{background:var(--mt-sky)!important;color:var(--mt-muted)!important;border-radius:14px!important}
+html body.mtheme .page th{background:var(--mt-sky)!important;color:var(--mt-blue3)!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.4px;font-size:12.5px!important}
+html body.mtheme .page th:first-child{border-radius:12px 0 0 12px}
+html body.mtheme .page th:last-child{border-radius:0 12px 12px 0}
+html body.mtheme .page tbody tr:hover td{background:#f7faff}
+/* Tab laporan & kartu mini */
+html body.mtheme .page .reportTab{border:1.5px solid var(--mt-line)!important;background:#fff!important;color:var(--mt-blue3)!important;border-radius:12px!important;font-weight:750!important}
+html body.mtheme .page .reportTab.active{background:linear-gradient(135deg,var(--mt-yellow),var(--mt-yellow2))!important;color:var(--mt-ink)!important;border-color:transparent!important;box-shadow:0 6px 14px rgba(245,169,0,.30)!important}
+html body.mtheme .page .reportMini .card{box-shadow:none!important;background:linear-gradient(180deg,#fff,#f7faff)!important}
+html body.mtheme .page .reportMini .num{color:var(--mt-blue2)!important;font-weight:900!important}
+html body.mtheme .page .check{border-radius:12px!important;border-color:var(--mt-line)!important}
+/* Video member */
+html body.mtheme #memberVideoSection{border-top:5px solid var(--mt-yellow)!important}
+html body.mtheme #memberVideoSection .vmCard{border-color:var(--mt-line)!important;box-shadow:0 8px 22px rgba(13,35,87,.08)}
+html body.mtheme #memberVideoSection .vmBody h4{color:var(--mt-ink)}
+/* Pop Up */
+html body.mtheme .popupBox{border-radius:22px!important;border-top:6px solid var(--mt-yellow)}
+/* Kotak hari program: biru = selesai, kuning = hari ini */
+html body.mtheme .memberDayNavV15 button{border-radius:12px!important;background:var(--mt-sky)!important;color:var(--mt-blue3)!important;border:1px solid var(--mt-sky2)!important;font-weight:800!important}
+html body.mtheme .memberDayNavV15 button.done{background:linear-gradient(135deg,var(--mt-blue),var(--mt-blue2))!important;color:#fff!important;border-color:transparent!important}
+html body.mtheme .memberDayNavV15 button.active{background:linear-gradient(135deg,var(--mt-yellow),var(--mt-yellow2))!important;color:var(--mt-ink)!important;border-color:transparent!important;box-shadow:0 6px 14px rgba(245,169,0,.35)!important;transform:scale(1.04)}
+/* ---------- HP ---------- */
+@media(max-width:720px){
+  html body.mtheme .sidebar{background:linear-gradient(90deg,#1d6bff,#0a4fe0)!important;box-shadow:0 6px 18px rgba(10,79,224,.25)}
+  html body.mtheme .sidebar::after{display:none}
+  html body.mtheme #mobileMenuToggle::before{background:rgba(255,255,255,.18)!important}
+  html body.mtheme #memberNav.mobile-menu-open{background:linear-gradient(180deg,#1d6bff,#0a4fe0)!important}
+  html body.mtheme #memberNav .navItem{font-size:18px!important;min-height:56px!important;padding:15px 16px!important}
+  html body.mtheme #memberNav .navItem:hover{transform:none}
+  html body.mtheme .top::after{height:3px;bottom:-3px}
+  html body.mtheme .top h1{font-size:15px!important}
+  html body.mtheme .page .title h2{font-size:23px!important}
+  html body.mtheme .page .panel{padding:15px!important}
+  html body.mtheme .kpi .card.stat{padding:14px!important}
+  html body.mtheme .kpi .num{font-size:24px!important}
+  html body.mtheme .page table tbody tr{border-color:var(--mt-line)!important;border-radius:16px!important;box-shadow:0 6px 16px rgba(13,35,87,.06)!important}
+  html body.mtheme .page table tbody td[data-label]::before{color:var(--mt-blue3)!important}
+  /* menu HP tidak lagi tertutup lapisan gelap */
+  html body.mtheme.uxMenuOpen .sidebar{z-index:1003!important}
+  html body.mtheme #memberNav.mobile-menu-open .navItem.active{background:#fff!important;color:var(--mt-blue2)!important}
+}
+</style>
+<script id="memberThemeV1Js">
+(function(){
+  'use strict';
+  /* Pasang class "mtheme" di <body> hanya saat yang login adalah member */
+  function apply(){
+    var r=null;try{r=currentRole}catch(e){}
+    document.body.classList.toggle('mtheme',r==='member');
+  }
+  if(document.body)apply();
+  document.addEventListener('DOMContentLoaded',apply);
+  setInterval(apply,500);
+})();
+</script>
