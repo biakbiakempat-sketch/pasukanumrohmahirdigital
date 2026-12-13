@@ -5505,7 +5505,10 @@ html body .navItem{font-size:15px}
 #memberVideoSection .vmHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 #memberVideoSection .vmHead h3{margin:0;font-size:18px}
 #memberVideoSection .vmHead p{margin:3px 0 0;color:var(--muted,#73809c);font-size:13px}
-.vmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vmFeatured{margin-bottom:14px}
+.vmFeatured .vmCard{border-radius:16px}
+.vmFeatured .vmBody h4{font-size:17px}
+.vmGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .vmCard{border:1px solid #e2e7ef;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .vmPlayer{position:relative;width:100%;aspect-ratio:16/9;background:#0b1020;cursor:pointer;overflow:hidden}
 .vmPlayer img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
@@ -5533,8 +5536,11 @@ html body .navItem{font-size:15px}
 .vmAdminItem.vmHidden{opacity:.55}
 .vmBadge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#fff1e0;color:#b26a00;margin-left:6px}
 .btnMini.danger{background:#ffe9e9;color:#c53030}
-@media(max-width:900px){.vmGrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){
+  #memberVideoSection{padding:12px;border-radius:12px}
+  #memberVideoSection .vmHead h3{font-size:16px}
+  .vmFeatured .vmCard,.vmCard{border-radius:12px}
+  .vmFeatured .vmBody h4{font-size:15px}
   .vmGrid{grid-template-columns:1fr}
   .vmAdminForm .vmRow{grid-template-columns:1fr}
   .vmAdminItem{grid-template-columns:1fr}
@@ -5589,6 +5595,13 @@ html body .navItem{font-size:15px}
     }
     return sec;
   }
+  function embedSrc(id){return 'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1'}
+  function videoCard(v,lazy){
+    var id=ytId(v.url);
+    return '<div class="vmCard"><div class="vmPlayer">'+
+      '<iframe'+(lazy?' loading="lazy"':'')+' src="'+embedSrc(id)+'" title="'+esc(v.title||'Video YouTube')+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
+      '</div><div class="vmBody"><h4>'+esc(v.title||'Video')+'</h4>'+(v.desc?'<p>'+esc(v.desc)+'</p>':'')+'</div></div>';
+  }
   function renderMemberVideos(){
     var sec=ensureMemberSection();if(!sec)return;
     var list=allVideos().filter(function(v){return v&&v.show!==false&&ytId(v.url)});
@@ -5597,14 +5610,12 @@ html body .navItem{font-size:15px}
     lastMemberSig=sig;
     if(!list.length){sec.style.display='none';sec.innerHTML='';return}
     var shown=memberShowAll?list:list.slice(0,MEMBER_LIMIT);
+    var rest=shown.slice(1);
     sec.style.display='';
-    sec.innerHTML='<div class="vmHead"><div><h3>🎬 Video untuk Pasukan</h3><p>Tonton video arahan dan materi dari Super Admin.</p></div></div>'+
-      '<div class="vmGrid">'+shown.map(function(v){
-        var id=ytId(v.url);
-        return '<div class="vmCard"><div class="vmPlayer" data-yt="'+esc(id)+'" role="button" tabindex="0" aria-label="Putar video '+esc(v.title)+'">'+
-          '<img loading="lazy" src="'+thumb(id)+'" alt=""/><span class="vmPlay"></span></div>'+
-          '<div class="vmBody"><h4>'+esc(v.title||'Video')+'</h4>'+(v.desc?'<p>'+esc(v.desc)+'</p>':'')+'</div></div>';
-      }).join('')+'</div>'+
+    /* Video pertama tampil besar (lebar penuh), sisanya di bawah. Player YouTube asli: klik play langsung jalan. */
+    sec.innerHTML='<div class="vmHead"><div><h3>\ud83c\udfac Video untuk Pasukan</h3><p>Tonton video arahan dan materi dari Super Admin.</p></div></div>'+
+      '<div class="vmFeatured">'+videoCard(shown[0],false)+'</div>'+
+      (rest.length?'<div class="vmGrid">'+rest.map(function(v){return videoCard(v,true)}).join('')+'</div>':'')+
       (list.length>MEMBER_LIMIT?'<div class="vmMore"><button class="btnMini" type="button" data-vm-toggle="1">'+(memberShowAll?'Tampilkan lebih sedikit':'Lihat semua video ('+list.length+')')+'</button></div>':'');
   }
   /* Klik thumbnail -> baru muat player YouTube (lebih ringan untuk HP) */
@@ -5826,5 +5837,96 @@ html body .navItem{font-size:15px}
   /* kalau ada blok lain yang mendefinisikan ulang savePopupItem setelah ini, pasang lagi */
   document.addEventListener('DOMContentLoaded',function(){setTimeout(install,0)});
   window.addEventListener('load',function(){setTimeout(install,0)});
+})();
+</script>
+
+<!-- ============================================================
+     FIX POP UP MEMBER TIDAK MUNCUL — 2026-12-13
+     Masalah: beberapa lapisan kode Pop Up lama saling bertabrakan.
+     Timer tiap 1 detik memanggil versi V13 yang langsung menyembunyikan
+     Pop Up kalau "sudah tampil < 10 menit", jadi Pop Up hanya berkedip.
+     Solusi: satu pengendali final.
+     - Tampil 1x per login untuk tiap Pop Up (muncul lagi kalau admin mengubahnya)
+     - Tetap terbuka sampai member menutup (tombol x, klik area gelap, atau Esc)
+     - Upaya kode lama untuk menyembunyikan/membuka ulang dibatalkan
+   ============================================================ -->
+<script id="memberPopupControllerV1">
+(function(){
+  'use strict';
+  var PREFIX='pumPopupSeenV1_';
+  var openKey=null,guard=false;
+  function ov(){return document.getElementById('memberPopupOverlay')}
+  function role(){try{return currentRole}catch(e){return null}}
+  function user(){try{return currentUser}catch(e){return null}}
+  function active(){
+    var c=window.__umrohCentralConfig||{},arr=Array.isArray(c.popups)?c.popups:[];
+    return arr.filter(function(x){return x&&x.active!==false&&(x.image||x.title||x.text)})
+      .sort(function(a,b){return Number(b.updatedAt||b.createdAt||b.id||0)-Number(a.updatedAt||a.createdAt||a.id||0)})[0]||null;
+  }
+  function keyFor(x){var u=user()||{};return PREFIX+String(u.id||u.username||'')+'_'+String(x.id)+'_'+String(x.updatedAt||x.createdAt||'')}
+  function seen(k){try{return sessionStorage.getItem(k)==='1'}catch(e){return false}}
+  function markSeen(k){try{sessionStorage.setItem(k,'1')}catch(e){}}
+  function setShow(on){var o=ov();if(!o)return;guard=true;o.classList.toggle('show',!!on);guard=false}
+
+  function draw(x){
+    var img=document.getElementById('memberPopupImage'),title=document.getElementById('memberPopupTitle'),
+        txt=document.getElementById('memberPopupText'),btn=document.getElementById('memberPopupButton');
+    if(img){if(x.image){if(img.getAttribute('src')!==x.image)img.src=x.image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}}
+    if(title){title.textContent=x.title||'';title.style.display=x.title?'block':'none'}
+    if(txt){txt.textContent=x.text||'';txt.style.display=x.text?'block':'none'}
+    if(btn){if(x.button&&x.link){btn.textContent=x.button;btn.href=x.link;btn.style.display='inline-flex'}else btn.style.display='none'}
+  }
+  function show(){
+    if(role()!=='member'||!user())return false;
+    var x=active(),o=ov();if(!x||!o)return false;
+    var k=keyFor(x);
+    if(openKey===k){if(!o.classList.contains('show'))setShow(true);return true}
+    if(seen(k))return false;
+    draw(x);openKey=k;setShow(true);return true;
+  }
+  function close(){
+    if(openKey)markSeen(openKey);
+    openKey=null;setShow(false);
+  }
+
+  /* Penjaga: batalkan kode lama yang menyembunyikan saat masih terbuka,
+     atau yang membuka ulang setelah member menutup */
+  function watch(){
+    var o=ov();if(!o||o.__pumWatched)return;o.__pumWatched=true;
+    new MutationObserver(function(){
+      if(guard)return;
+      var on=o.classList.contains('show');
+      if(openKey&&!on)setShow(true);
+      else if(!openKey&&on)setShow(false);
+    }).observe(o,{attributes:true,attributeFilter:['class']});
+    o.addEventListener('click',function(e){if(e.target===o)close()});
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openKey)close()});
+
+  function install(){
+    window.forceMemberPopup=show;
+    window.showActivePopup=show;
+    window.closeMemberPopup=close;
+    watch();
+  }
+  install();
+  document.addEventListener('DOMContentLoaded',install);
+  window.addEventListener('load',function(){setTimeout(install,0)});
+
+  /* Logout: reset supaya login berikutnya Pop Up tampil lagi */
+  var baseLogout=window.logout;
+  if(typeof baseLogout==='function'){
+    window.logout=function(){
+      try{for(var i=sessionStorage.length-1;i>=0;i--){var k=sessionStorage.key(i);if(k&&k.indexOf(PREFIX)===0)sessionStorage.removeItem(k)}}catch(e){}
+      openKey=null;setShow(false);
+      return baseLogout.apply(this,arguments);
+    };
+  }
+  /* Data config dimuat async: cek tiap detik sampai Pop Up tampil; pasang ulang kalau ada kode lama yang menimpa */
+  setInterval(function(){
+    if(window.forceMemberPopup!==show||window.closeMemberPopup!==close)install();
+    if(role()==='member')show();
+    else if(openKey){openKey=null;setShow(false)}
+  },1000);
 })();
 </script>
