@@ -5522,8 +5522,8 @@ html body .navItem{font-size:15px}
    - daftar "Perlu Perhatian" (#dashAttention) */
 (function(){
   function makePager(cfg){
-    var size=10,page=1;
-    try{var v=Number(localStorage.getItem(cfg.key));if([10,30,50,100].indexOf(v)>=0)size=v}catch(e){}
+    var size=10,page=1,sizes=cfg.sizes||[10,30,50,100];
+    try{var v=Number(localStorage.getItem(cfg.key));if(sizes.indexOf(v)>=0)size=v}catch(e){}
     function box(){return document.getElementById(cfg.boxId)}
     function anchor(b){return cfg.anchor?cfg.anchor(b):b}
     function ensureUI(){
@@ -5531,7 +5531,7 @@ html body .navItem{font-size:15px}
       var ui=document.getElementById(cfg.uiId);
       if(!ui){
         ui=document.createElement('div');ui.id=cfg.uiId;ui.className='uxPager';
-        ui.innerHTML='<div class="uxPgLeft"><span>Tampilkan</span><select aria-label="Jumlah baris per halaman"><option value="10">10</option><option value="30">30</option><option value="50">50</option><option value="100">100</option></select><span>per halaman</span></div>'+
+        ui.innerHTML='<div class="uxPgLeft"><span>Tampilkan</span><select aria-label="Jumlah baris per halaman">'+sizes.map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select><span>per halaman</span></div>'+
           '<div class="uxPgRight"><span class="uxPgInfo"></span><button type="button" data-pg="prev" aria-label="Halaman sebelumnya">&#8249;</button><span class="uxPgNum"></span><button type="button" data-pg="next" aria-label="Halaman berikutnya">&#8250;</button></div>';
         an.parentNode.insertBefore(ui,an.nextSibling);
         var sel=ui.querySelector('select');sel.value=String(size);
@@ -5559,7 +5559,7 @@ html body .navItem{font-size:15px}
     }
     var pend=false;
     function schedule(){if(applying||pend)return;pend=true;setTimeout(function(){pend=false;apply()},0)}
-    function boot(){var b=box();if(!b)return;new MutationObserver(function(ms){if(ms.some(function(m){return m.type==='childList'}))schedule()}).observe(b,{childList:true});apply()}
+    function boot(){var b=box();if(!b)return;if(cfg.resetOn){var rs=document.getElementById(cfg.resetOn);if(rs)rs.addEventListener('input',function(){page=1;schedule()})}new MutationObserver(function(ms){if(ms.some(function(m){return m.type==='childList'}))schedule()}).observe(b,{childList:true});apply()}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   }
   makePager({boxId:'dashActivityRows',uiId:'dashActivityPager',key:'uxDashActivityPageSize',
@@ -5567,6 +5567,10 @@ html body .navItem{font-size:15px}
     isItem:function(r){return r.tagName==='TR'&&!r.querySelector('td[colspan]')}});
   makePager({boxId:'dashAttention',uiId:'dashAttentionPager',key:'uxDashAttentionPageSize',
     isItem:function(r){return r.nodeType===1&&r.tagName!=='SCRIPT'}});
+  /* FIX 2026-12-15: tabel Database Member (menu DATA MEMBER) per 10/30/50, default 10; pencarian kembali ke halaman 1 */
+  makePager({boxId:'memberRows',uiId:'memberRowsPager',key:'uxMemberRowsPageSize',sizes:[10,30,50],resetOn:'memberSearch',
+    anchor:function(b){return b.closest('.tableWrap')||b.closest('table')},
+    isItem:function(r){return r.tagName==='TR'&&!r.querySelector('td[colspan]')}});
 })();
 </script>
 
