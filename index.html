@@ -3724,6 +3724,18 @@ window.__finalMemberUiV24=true;
   .pmList{max-height:none;overflow:visible}
 }
 </style>
+<style id="popupFitV31">
+/* FIX 2026-12-15: Pop Up member dengan poster tinggi (9:16) melebihi layar HP kecil -> tombol tutup (x) keluar layar & tak bisa digulir.
+   Kotak dibatasi setinggi layar dan bisa digulir; tombol x selalu terlihat di pojok kanan atas. */
+#memberPopupOverlay .popupBox{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#memberPopupOverlay #memberPopupImage{max-height:58vh!important;max-height:58dvh!important}
+#memberPopupOverlay .popupClose{position:sticky!important;top:0;float:right;z-index:3;width:40px;height:40px;margin:-12px -12px -28px 8px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.96)!important;color:#0d2357!important;box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:26px;line-height:1;cursor:pointer}
+@media(max-width:720px){#memberPopupOverlay{padding:16px!important}#memberPopupOverlay .popupBox{padding:18px!important}}
+/* Modal form (Tambah Member, Jadwal, Info Bar, Pop Up, Lead) di atas header HP (z-index 1000) & menu (1003), di bawah Pop Up member (9999) */
+.modalBack.show{z-index:1100!important}
+/* .page punya z-index:1 (stacking context) -> modal di dalam halaman terkurung di bawah header HP. Lepas hanya saat modal di halaman itu terbuka. */
+.page:has(.modalBack.show){z-index:auto!important}
+</style>
 </body>
 </html>
 
