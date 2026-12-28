@@ -2368,7 +2368,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
         p_japri:Number($('aJapri').value)||0,
         p_follow_up:Number($('aFollow').value)||0,
         p_conversation:Number($('aConv').value)||0,
-        p_lead:Number($('aLead').value)||0,
+        p_lead:Number($('activityLead').value)||0, /* V33: sebelumnya membaca kolom yang salah sehingga Lead Baru selalu tersimpan 0 */
         p_offer:Number($('aOffer').value)||0,
         p_closing:Number($('aClose').value)||0,
         p_referral:Number($('aReferral').value)||0,
@@ -6164,3 +6164,4 @@ html body.mtheme .memberDayNavV15 button.active{background:linear-gradient(135de
   setInterval(apply,500);
 })();
 </script>
+<script src="member-mudah.js?v=33"></script>
