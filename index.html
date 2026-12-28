@@ -1980,21 +1980,35 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
 
   // ---------- DASHBOARD ----------
   function milestoneHtml(){const rs=rewards();return [15,30,45,60].map(d=>{const r=rs.find(x=>Number(x.day)===d)||{name:'Belum diatur',desc:''};const count=members.filter(m=>Number(m.day||0)>=d).length;return `<div class="reward" style="margin-bottom:8px"><div><b>Hari ${d} — ${esc2(r.name)}</b></div><small>${esc2(r.desc||'')}</small><div class="muted" style="margin-top:3px">${count} member</div></div>`}).join('')}
-  /* V30 2026-12-15: grafik Progress Member jadi 3 tab (Ranking, Sebaran, Progress vs Jadwal). Menggantikan grafik scatter lama. */
+  /* V32 2026-12-28: grafik Progress Member dihitung dari checklist yang BENAR-BENAR dicentang (bukan hari yang terbuka),
+     hanya menampilkan member yang sudah mengerjakan, dan daftar per halaman (tanpa scroll di dalam kotak). */
+  function pmWork(m){let full=0,ticks=0,sum=0;const ck=m.checks||{};
+    for(let d=1;d<=60;d++){const st=ck[d];if(!st)continue;const n=(window.tasksForDay(d)||[]).length||Object.keys(st).length;if(!n)continue;let c=0;for(let i=0;i<n;i++)if(st[i]===true)c++;ticks+=c;sum+=c/n;if(c===n)full++}
+    return {full,ticks,pct:Math.min(100,sum/60*100)}}
+  function pmFmt(p){return p>0&&p<0.1?'<0,1%':(p<10?String(Math.round(p*10)/10).replace('.',','):Math.round(p))+'%'}
+  function pmPaged(rows,draw){const size=window.__pmSize||10,pages=Math.max(1,Math.ceil(rows.length/size));const page=window.__pmPage=Math.min(Math.max(1,window.__pmPage||1),pages),s=(page-1)*size;
+    const pager=rows.length>10?`<div class="uxPager"><div class="uxPgLeft"><span>Tampilkan</span><select aria-label="Jumlah baris per halaman" onchange="window.__pmSize=Number(this.value);window.__pmPage=1;window.__pmRender()">${[10,30,50].map(n=>`<option value="${n}"${n===size?' selected':''}>${n}</option>`).join('')}</select><span>per halaman</span></div><div class="uxPgRight"><span class="uxPgInfo">Menampilkan ${s+1}–${Math.min(s+size,rows.length)} dari ${rows.length} member</span><button type="button" aria-label="Halaman sebelumnya"${page<=1?' disabled':''} onclick="window.__pmPage--;window.__pmRender()">‹</button><span class="uxPgNum">${page} / ${pages}</span><button type="button" aria-label="Halaman berikutnya"${page>=pages?' disabled':''} onclick="window.__pmPage++;window.__pmRender()">›</button></div></div>`:'';
+    return '<div class="pmList">'+rows.slice(s,s+size).map((r,i)=>draw(r,s+i)).join('')+'</div>'+pager}
+  let pmTries=0;
   function renderScatter(){const wrap=$('adminScatter');if(!wrap)return;
+    /* daftar tugas dari Supabase belum siap: tunggu dulu supaya angka tidak sempat tampil 0 */
+    if((members||[]).length&&!(window.tasksForDay(1)||[]).length&&pmTries<20){pmTries++;if(!wrap.innerHTML)wrap.innerHTML='<div class="empty">Memuat data checklist...</div>';setTimeout(renderScatter,500);return}
     const tab=window.__pmTab||'rank';
     const list=(members||[]).filter(m=>m.status==='approved');
     const pend=(members||[]).length-list.length;
-    const tabs=[['rank','🏅 Ranking'],['dist','📊 Sebaran'],['sched','⏱ Progress vs Jadwal']].map(([k,l])=>`<button type="button" class="reportTab${k===tab?' active':''}" onclick="window.__pmTab='${k}';window.__pmRender()">${l}</button>`).join('');
+    const all=list.map(m=>({m,...pmWork(m)})),done=all.filter(r=>r.ticks>0),none=all.filter(r=>!r.ticks);
+    const tabs=[['rank','🏅 Sudah Ngerjain'],['dist','📊 Sebaran'],['sched','⏱ Progress vs Jadwal']].map(([k,l])=>`<button type="button" class="reportTab${k===tab?' active':''}" onclick="window.__pmTab='${k}';window.__pmPage=1;window.__pmRender()">${l}</button>`).join('');
     let body='';
     if(!list.length){body='<div class="empty">Belum ada member aktif.</div>'}
     else if(tab==='rank'){
-      const rows=list.map(m=>({m,pct:progressOf(m),day:Math.max(0,Math.min(60,Number(m.day||0)))})).sort((a,b)=>b.pct-a.pct||String(a.m.name).localeCompare(String(b.m.name)));
-      body='<div class="pmHint">Diurutkan dari progress tertinggi. Progress = hari program yang sudah dicapai ÷ 60.</div><div class="pmList">'+rows.map((r,i)=>`<div class="pmRow"><div class="pmRank">${i+1}</div><div class="pmName" title="${esc2(r.m.name)}">${esc2(r.m.name)}</div><div class="pmTrack"><span class="pmFill${r.pct>=100?' done':''}" style="width:${Math.max(r.pct,1)}%"></span></div><div class="pmVal"><b>${r.pct}%</b><small>H${r.day}/60</small></div></div>`).join('')+'</div>';
+      done.sort((a,b)=>b.pct-a.pct||String(a.m.name).localeCompare(String(b.m.name)));
+      const p=n=>Math.round(n/list.length*100);
+      body=`<div class="pmHint">Hanya member yang sudah mencentang checklist. Progress = tugas yang benar-benar dikerjakan dari program 60 hari.</div>
+      <div class="pmSum duo"><div class="ok"><b>${done.length}</b><span>Sudah ngerjain (${p(done.length)}%)</span></div><div class="late"><b>${none.length}</b><span>Belum mulai (${p(none.length)}%)</span></div></div>`+(done.length?pmPaged(done,(r,i)=>`<div class="pmRow"><div class="pmRank">${i+1}</div><div class="pmName" title="${esc2(r.m.name)}">${esc2(r.m.name)}</div><div class="pmTrack"><span class="pmFill${r.pct>=100?' done':''}" style="width:${Math.max(r.pct,1.5)}%"></span></div><div class="pmVal"><b>${pmFmt(r.pct)}</b><small>${r.full?r.full+' hari selesai':r.ticks+' tugas'}</small></div></div>`):'<div class="empty">Belum ada member yang mengerjakan checklist.</div>');
     }else if(tab==='dist'){
-      const b=[['0–24%',0,24,'#e5484d'],['25–49%',25,49,'#f5a524'],['50–74%',50,74,'#3b82f6'],['75–99%',75,99,'#14b8a6'],['Selesai 100%',100,100,'#16a34a']].map(([l,lo,hi,c])=>{const ms=list.filter(m=>{const p=progressOf(m);return p>=lo&&p<=hi});return {l,c,ms}});
+      const b=[['Belum mulai',r=>!r.ticks,'#94a3b8'],['Di bawah 25%',r=>r.ticks&&r.pct<25,'#e5484d'],['25–49%',r=>r.pct>=25&&r.pct<50,'#f5a524'],['50–74%',r=>r.pct>=50&&r.pct<75,'#3b82f6'],['75–99%',r=>r.pct>=75&&r.pct<99.99,'#14b8a6'],['Selesai 100%',r=>r.pct>=99.99,'#16a34a']].map(([l,f,c])=>({l,c,ms:all.filter(f)}));
       const max=Math.max(1,...b.map(x=>x.ms.length));
-      body='<div class="pmHint">Jumlah member aktif di tiap kelompok progress. Klik kelompok untuk melihat namanya.</div><div class="pmDist">'+b.map(x=>`<details class="pmBucket"><summary><span class="pmBLabel">${x.l}</span><span class="pmTrack"><span class="pmFill" style="width:${x.ms.length?Math.max(x.ms.length/max*100,3):0}%;background:${x.c}"></span></span><span class="pmVal"><b>${x.ms.length}</b><small>${Math.round(x.ms.length/list.length*100)}%</small></span></summary><div class="pmChips">${x.ms.length?x.ms.map(m=>`<span>${esc2(m.name)} · ${progressOf(m)}%</span>`).join(''):'<em>Tidak ada member</em>'}</div></details>`).join('')+'</div>';
+      body='<div class="pmHint">Jumlah member aktif di tiap kelompok, dihitung dari checklist yang dikerjakan. Klik kelompok untuk melihat namanya.</div><div class="pmDist">'+b.map(x=>`<details class="pmBucket"><summary><span class="pmBLabel">${x.l}</span><span class="pmTrack"><span class="pmFill" style="width:${x.ms.length?Math.max(x.ms.length/max*100,3):0}%;background:${x.c}"></span></span><span class="pmVal"><b>${x.ms.length}</b><small>${Math.round(x.ms.length/list.length*100)}%</small></span></summary><div class="pmChips">${x.ms.length?x.ms.map(r=>`<span>${esc2(r.m.name)}${r.ticks?' · '+pmFmt(r.pct):''}</span>`).join(''):'<em>Tidak ada member</em>'}</div></details>`).join('')+'</div>';
     }else{
       const DAY=86400000,now=new Date();now.setHours(0,0,0,0);
       const rows=list.map(m=>{const raw=m.approvedAt||m.registeredAt;const d=raw&&raw!=='-'?new Date(raw):null;if(!d||isNaN(d))return {m,na:true};d.setHours(0,0,0,0);const target=Math.max(1,Math.min(60,Math.floor((now-d)/DAY)+1));const day=Math.max(0,Math.min(60,Number(m.day||0)));return {m,day,target,gap:target-day}});
@@ -2003,7 +2017,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
       body=`<div class="pmHint">Target = hari yang seharusnya sudah dicapai sejak tanggal approval (1 hari program per hari kalender). Diurutkan dari yang paling tertinggal.</div>
       <div class="pmSum"><div class="ok"><b>${on}</b><span>Sesuai / di depan jadwal</span></div><div class="mid"><b>${mid}</b><span>Tertinggal 1–3 hari</span></div><div class="late"><b>${late}</b><span>Tertinggal &gt; 3 hari</span></div></div>
       <div class="pmLegend"><span><i class="a"></i>Hari aktual</span><span><i class="t"></i>Target jadwal</span></div>
-      <div class="pmList">`+ok.map(r=>{const st=r.gap<=0?'ok':r.gap<=3?'mid':'late';const lab=r.gap<=0?(r.gap<0?`Di depan ${-r.gap} hari`:'Sesuai jadwal'):`Tertinggal ${r.gap} hari`;return `<div class="pmRow sched"><div class="pmName" title="${esc2(r.m.name)}">${esc2(r.m.name)}</div><div class="pmTrack dual"><span class="pmFill act ${st}" style="width:${Math.max(r.day/60*100,1)}%"></span><span class="pmMark" style="left:${r.target/60*100}%" title="Target hari ${r.target}"></span></div><div class="pmVal"><b class="${st}">${lab}</b><small>H${r.day} dari target H${r.target}</small></div></div>`}).join('')+'</div>'+(na.length?`<div class="pmHint">${na.length} member belum punya tanggal approval, jadi tidak dihitung: ${na.map(r=>esc2(r.m.name)).join(', ')}.</div>`:'');
+      `+pmPaged(ok,r=>{const st=r.gap<=0?'ok':r.gap<=3?'mid':'late';const lab=r.gap<=0?(r.gap<0?`Di depan ${-r.gap} hari`:'Sesuai jadwal'):`Tertinggal ${r.gap} hari`;return `<div class="pmRow sched"><div class="pmName" title="${esc2(r.m.name)}">${esc2(r.m.name)}</div><div class="pmTrack dual"><span class="pmFill act ${st}" style="width:${Math.max(r.day/60*100,1)}%"></span><span class="pmMark" style="left:${r.target/60*100}%" title="Target hari ${r.target}"></span></div><div class="pmVal"><b class="${st}">${lab}</b><small>H${r.day} dari target H${r.target}</small></div></div>`})+(na.length?`<div class="pmHint">${na.length} member belum punya tanggal approval, jadi tidak dihitung: ${na.map(r=>esc2(r.m.name)).join(', ')}.</div>`:'');
     }
     wrap.innerHTML=`<div class="reportTabs pmTabs">${tabs}</div>${body}${pend>0?`<div class="pmHint">${pend} member masih pending dan tidak ikut dihitung.</div>`:''}`;
   }
@@ -3681,7 +3695,9 @@ window.__finalMemberUiV24=true;
 .pmCharts{display:flex;flex-direction:column;gap:12px}
 .pmTabs{margin-top:4px}
 .pmHint{font-size:13.5px!important;color:#65708a;line-height:1.45}
-.pmList{display:flex;flex-direction:column;gap:6px;max-height:480px;overflow-y:auto;padding-right:4px}
+.pmList{display:flex;flex-direction:column;gap:6px}
+.pmSum.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pmFill{max-width:100%}
 .pmRow{display:grid;grid-template-columns:30px minmax(90px,180px) 1fr 92px;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #eef2f7}
 .pmRow.sched{grid-template-columns:minmax(90px,180px) 1fr 150px}
 .pmRank{font-weight:800;color:#65708a;text-align:center}
@@ -3721,7 +3737,10 @@ window.__finalMemberUiV24=true;
   .pmSum{grid-template-columns:1fr}
   .pmSum>div{flex-direction:row;align-items:center;gap:10px}
   .pmTabs .reportTab{flex:1 1 auto}
-  .pmList{max-height:none;overflow:visible}
+  .pmSum.duo{grid-template-columns:1fr}
+  .pmRow:not(.sched){grid-template-columns:24px 1fr auto}
+  .pmVal small{white-space:nowrap}
+  .uxPager .uxPgInfo{flex-basis:100%;text-align:center}
 }
 </style>
 <style id="popupFitV31">
@@ -4773,6 +4792,7 @@ window.__finalMemberUiV24=true;
   function unlockAdminUI(){
     if(currentRole!=='admin')return;
     document.querySelectorAll('#page-members button,#page-adminDashboard button,#page-settings button,#page-checklists button,#page-materials button,#page-rewards button,#page-schedule button,#page-info button').forEach(b=>{
+      if(b.closest('.uxPager'))return; /* V32: tombol halaman diatur pager sendiri */
       b.disabled=false;b.style.pointerEvents='auto';b.style.cursor='pointer';
     });
   }
