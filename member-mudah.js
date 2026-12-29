@@ -67,6 +67,7 @@ body[data-ez=memberDashboard] #ezScreen{width:100%}
 body[data-ez=memberDashboard] #memberVideoSection{order:0;width:100%;max-width:680px;margin:0 auto 16px!important}
 body[data-ez=memberDashboard] #memberScheduleWebinarCard{order:2;width:100%;max-width:680px;margin:0 auto 16px!important}
 @media(max-width:720px){html body #memberPopupOverlay{padding:6px!important}html body #memberPopupOverlay .popupBox{padding:5px!important}}
+html body #page-reward .three>.panel{margin:0!important}
 @media(max-width:380px){#ezScreen .step{grid-template-columns:64px 1fr 64px}#ezScreen .big{font-size:25px}}
 `;
 var ARTI=[[/japri/i,'Japri = kirim pesan WhatsApp langsung ke orangnya.'],[/follow.?up/i,'Follow-up = hubungi lagi orang yang sudah pernah dichat.'],[/probing/i,'Probing = tanya-tanya kebutuhannya, misalnya mau berangkat kapan dan dengan siapa.'],[/\blead\b|prospek/i,'Lead / prospek = orang yang tertarik ikut umroh.'],[/database/i,'Database = daftar nama dan nomor WhatsApp kenalan Anda.'],[/\bDM\b/,'DM = pesan masuk di Instagram atau Facebook.'],[/\bstory\b/i,'Story = status WhatsApp atau Instagram yang hilang setelah 24 jam.'],[/flyer/i,'Flyer = gambar promosi paket umroh.'],[/FAQ/,'FAQ = daftar pertanyaan yang sering ditanyakan beserta jawabannya.'],[/testimoni/i,'Testimonial = cerita jamaah yang sudah pernah berangkat.'],[/price ?list/i,'Price list = daftar harga paket.'],[/flight/i,'Flight = pesawat dan jadwal terbangnya.'],[/\bbio\b/i,'Bio = tulisan singkat tentang Anda di profil.'],[/closing/i,'Closing = calon jamaah jadi mendaftar.'],[/konten/i,'Konten = foto, video, atau tulisan yang Anda unggah.']];
@@ -202,6 +203,8 @@ function boot(){
   box.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b&&!b.disabled&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
   box.addEventListener('input',function(e){var t=e.target;if(t.dataset.f){S.form[t.dataset.f]=t.dataset.f==='notes'?t.value:Math.max(0,Math.floor(Number(t.value)||0));S.dirty=true}if(t.dataset.l){S.L[t.dataset.l]=t.value;S.dirty=true}});
   box.addEventListener('focusin',function(e){if(e.target.type==='number')e.target.select()});
+  /* V38: tampilan langsung mengikuti halaman aktif, supaya halaman lama tidak sempat bertumpuk */
+  new MutationObserver(function(l){if(l.some(function(x){return x.target.classList.contains('page')}))tick()}).observe(ref.parentNode,{subtree:true,attributes:true,attributeFilter:['class']});
   setInterval(function(){tick()},600);tick();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
