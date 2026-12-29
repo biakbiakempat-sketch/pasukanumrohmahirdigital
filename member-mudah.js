@@ -3,7 +3,7 @@
    Untuk kembali ke tampilan lama: hapus baris <script src="member-mudah.js"> di akhir index.html. */
 (function(){
 'use strict';
-var ADMIN_WA='628567125659';
+var ADMIN_WA=['6281511092849','62881012411377'];
 var PAGES={memberDashboard:home,program:task,activity:sales,leads:lead};
 var S={page:'',classic:'',idx:-1,list:false,msg:'',err:'',busy:false,sig:'',day:0,date:0,form:null,dirty:false,saved:false,L:null};
 var box=null;
@@ -101,7 +101,7 @@ async function rpc(name,args){
 }
 function fail(e){console.error('Tampilan mudah:',e);return 'Belum tersimpan. Periksa internet Anda, lalu tekan sekali lagi.'+(e&&e.message&&!/fetch/i.test(e.message)?' ('+e.message+')':'')}
 async function reread(){try{if(window.loadMemberCentral)await window.loadMemberCentral()}catch(e){}}
-function help(){var u=me();return '<a class="b help" target="_blank" rel="noopener" href="https://wa.me/'+ADMIN_WA+'?text='+encodeURIComponent('Assalamualaikum Admin, saya '+(u.name||'')+'. Saya butuh bantuan mengisi aplikasi Pasukan Umroh.')+'">💬 Butuh bantuan? Chat Admin</a>'}
+function help(){var u=me();return ADMIN_WA.map(function(wa,n){return '<a class="b help" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent('Assalamualaikum Admin, saya '+(u.name||'')+'. Saya butuh bantuan mengisi aplikasi Pasukan Umroh.')+'">💬 Butuh bantuan? Chat Admin '+(n+1)+'</a>'}).join('')}
 function back(){return '<button class="back" data-a="page" data-v="memberDashboard">← Kembali ke Beranda</button>'}
 function note(){return (S.msg?'<div class="yes" role="status">✓ '+esc(S.msg)+'</div>':'')+(S.err?'<div class="no" role="alert">'+esc(S.err)+'</div>':'')}
 function bar(n,t){return '<div class="ezbar"><span style="width:'+(t?n/t*100:0)+'%"></span></div>'}
