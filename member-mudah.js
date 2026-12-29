@@ -67,6 +67,9 @@ body[data-ez=memberDashboard] #ezScreen{width:100%}
 body[data-ez=memberDashboard] #memberVideoSection{order:0;width:100%;max-width:680px;margin:0 auto 16px!important}
 body[data-ez=memberDashboard] #memberScheduleWebinarCard{order:2;width:100%;max-width:680px;margin:0 auto 16px!important}
 @media(max-width:720px){html body #memberPopupOverlay{padding:6px!important}html body #memberPopupOverlay .popupBox{padding:5px!important}}
+html body #memberVideoSection .vmCard{border-radius:14px}
+html body #memberVideoSection .vmBody h4{font-size:17px}
+@media(min-width:641px){#memberVideoSection:has(.vmGrid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#memberVideoSection:has(.vmGrid)>.vmHead,#memberVideoSection:has(.vmGrid)>.vmMore{grid-column:1/-1;margin:0}#memberVideoSection:has(.vmGrid)>.vmFeatured,#memberVideoSection>.vmGrid{display:contents}}
 html body #page-reward .three>.panel{margin:0!important}
 @media(max-width:380px){#ezScreen .step{grid-template-columns:64px 1fr 64px}#ezScreen .big{font-size:25px}}
 `;
