@@ -325,11 +325,11 @@ linear-gradient(90deg,transparent 0 13%,rgba(255,255,255,.28) 13% 14%,transparen
 <div class="role" id="roleBadge">SUPER ADMIN</div>
 <button class="mobileMenuToggle" id="mobileMenuToggle" type="button" aria-expanded="false">☰ &nbsp; BUKA MENU</button>
 <div id="memberNav">
-<div class="navItem active" data-page="memberDashboard">⌂  Dashboard</div>
-<div class="navItem" data-page="program">☑  Program 60 Hari</div>
-<div class="navItem" data-page="activity">📊  Aktivitas Sales</div>
-<div class="navItem" data-page="leads">🎯  Leads</div>
-<div class="navItem" data-page="reward">🏆  Reward</div>
+<div class="navItem active" data-page="memberDashboard">🏠  Beranda</div>
+<div class="navItem" data-page="program">✅  Tugas Hari Ini</div>
+<div class="navItem" data-page="activity">📝  Catat Jualan</div>
+<div class="navItem" data-page="leads">🙋  Calon Jamaah</div>
+<div class="navItem" data-page="reward">🏆  Hadiah</div>
 <div class="navItem" data-page="materials">📚  Materi</div>
 <div class="navItem" data-page="profile">👤  Profil Saya</div>
 <div class="navItem mobileLogout" onclick="logout()">↪ &nbsp; Logout</div></div>
@@ -4893,7 +4893,7 @@ window.__finalMemberUiV24=true;
   function fixMenu(){
     const item=document.querySelector('#memberNav .navItem[data-page="program"]');
     if(item){
-      item.textContent='☑  Checklist & SOP';
+      item.textContent='✅  Tugas Hari Ini';
       item.style.pointerEvents='auto';
       item.style.cursor='pointer';
       item.onclick=function(e){e.preventDefault();e.stopPropagation();window.showPage('program');};
