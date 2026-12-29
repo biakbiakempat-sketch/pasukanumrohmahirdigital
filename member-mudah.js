@@ -55,6 +55,18 @@ html body.mtheme .page.active th,html body.mtheme .page.active .label,html body.
 html body.mtheme .page.active .btn,html body.mtheme .page.active .reportTab,html body.mtheme .page.active .btnMini,html body.mtheme .page.active .linkBtns a{font-size:18px!important;min-height:56px!important;display:inline-flex;align-items:center;justify-content:center}
 #ezBack{display:none}
 body.mtheme:not([data-ez]) #ezBack{display:block;margin:0 0 14px;min-height:56px;padding:10px 18px;border-radius:16px;border:2px solid #9fb4dd;background:#fff;color:#10214d;font-size:19px;font-weight:800}
+html body #memberPopupOverlay{padding:12px!important}
+html body #memberPopupOverlay .popupBox{width:fit-content!important;max-width:min(860px,100%)!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;padding:10px!important}
+html body #memberPopupOverlay #memberPopupImage{width:auto!important;max-width:100%!important;max-height:calc(100vh - 54px)!important;max-height:calc(100dvh - 54px)!important;margin:0 auto!important}
+html body #memberPopupOverlay .popupBox:has(#memberPopupButton[href]:not([style*="display: none"])) #memberPopupImage{max-height:calc(100vh - 170px)!important;max-height:calc(100dvh - 170px)!important;margin-bottom:12px!important}
+html body #memberPopupOverlay .popupClose{margin:0 0 -44px 8px!important;width:44px!important;height:44px!important;top:4px!important}
+body[data-ez=memberDashboard] .content{display:flex;flex-direction:column}
+html body[data-ez=memberDashboard] #page-memberDashboard.active{display:contents!important}
+body[data-ez=memberDashboard] .content>*,body[data-ez=memberDashboard] #page-memberDashboard>*{order:1}
+body[data-ez=memberDashboard] #ezScreen{width:100%}
+body[data-ez=memberDashboard] #memberVideoSection{order:0;width:100%;max-width:680px;margin:0 auto 16px!important}
+body[data-ez=memberDashboard] #memberScheduleWebinarCard{order:2;width:100%;max-width:680px;margin:0 auto 16px!important}
+@media(max-width:720px){html body #memberPopupOverlay{padding:6px!important}html body #memberPopupOverlay .popupBox{padding:5px!important}}
 @media(max-width:380px){#ezScreen .step{grid-template-columns:64px 1fr 64px}#ezScreen .big{font-size:25px}}
 `;
 var ARTI=[[/japri/i,'Japri = kirim pesan WhatsApp langsung ke orangnya.'],[/follow.?up/i,'Follow-up = hubungi lagi orang yang sudah pernah dichat.'],[/probing/i,'Probing = tanya-tanya kebutuhannya, misalnya mau berangkat kapan dan dengan siapa.'],[/\blead\b|prospek/i,'Lead / prospek = orang yang tertarik ikut umroh.'],[/database/i,'Database = daftar nama dan nomor WhatsApp kenalan Anda.'],[/\bDM\b/,'DM = pesan masuk di Instagram atau Facebook.'],[/\bstory\b/i,'Story = status WhatsApp atau Instagram yang hilang setelah 24 jam.'],[/flyer/i,'Flyer = gambar promosi paket umroh.'],[/FAQ/,'FAQ = daftar pertanyaan yang sering ditanyakan beserta jawabannya.'],[/testimoni/i,'Testimonial = cerita jamaah yang sudah pernah berangkat.'],[/price ?list/i,'Price list = daftar harga paket.'],[/flight/i,'Flight = pesawat dan jadwal terbangnya.'],[/\bbio\b/i,'Bio = tulisan singkat tentang Anda di profil.'],[/closing/i,'Closing = calon jamaah jadi mendaftar.'],[/konten/i,'Konten = foto, video, atau tulisan yang Anda unggah.']];
