@@ -1912,7 +1912,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&l
   window.__umrohEnsureCentralConfig=ensureCentralConfig;
   const today=()=>new Date().toISOString().slice(0,10);
   const esc2=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-  const waUrl=w=>{let n=String(w||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);if(!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n};
+  const waUrl=w=>{let n=String(w||'').replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);if(!n.startsWith('62'))n='62'+n;return 'https://wa.me/'+n};window.waUrl=waUrl;
   const cfg=()=>j('settings',CENTRAL_DEFAULTS.settings);
   function schedule(){return j('schedule',[])}
   function materials(){return j('materials',CENTRAL_DEFAULTS.materials)}
@@ -6165,3 +6165,4 @@ html body.mtheme .memberDayNavV15 button.active{background:linear-gradient(135de
 })();
 </script>
 <script src="member-mudah.js?v=33"></script>
+<script src="admin-mudah.js?v=34"></script>
