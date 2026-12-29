@@ -14,7 +14,7 @@ var G={
     m:'Assalamualaikum mba/mas [nama], program Pasukan Umroh kami mulai lagi dengan tugas yang lebih ringan, 3 per hari di minggu pertama. Balas angka ya:\n1 = Siap ikut\n2 = Mau, tapi butuh bantuan\n3 = Belum bisa sekarang'},
   semua:{t:'Semua member',d:'Seluruh member aktif.',m:'Assalamualaikum mba/mas [nama], '}
 };
-var S={tab:'siap',q:'',n:PER,sig:'',more:false,rows:[]};
+var S={tab:'siap',q:'',n:PER,sig:'',more:false,rows:[],open:''};
 var home=null;
 var CSS=`
 body[data-az=home] #page-adminDashboard>*:not(#azHome){display:none!important}
@@ -49,6 +49,27 @@ body[data-az=home] #azHome{display:block}
 #azHome a.azWa{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:12px;background:#0b7a3e;color:#fff;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
 #azHome .azRow.done a.azWa{background:#fff;color:#0b6a36;box-shadow:inset 0 0 0 2px #0b7a3e}
 #azHome .azMore{width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1px solid #9fb0d4;background:#fff;color:#10214d;font-weight:700;font-size:16px}
+#azHome .azWho button{display:block;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;font-size:inherit}
+#azHome .azTrack{display:block;height:8px;max-width:320px;border-radius:4px;background:#e3eaf8;margin:7px 0 5px;overflow:hidden}
+#azHome .azTrack u{display:block;height:100%;background:#0a4fe0;border-radius:4px}
+#azHome .azSee{color:#0a4fe0;font-weight:700;font-size:15px}
+#azHome .azDet{background:#f5f8fe;border-radius:12px;padding:16px;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#azHome h4{margin:0 0 10px;font-size:16px}
+#azHome .azCols{display:flex;gap:4px;align-items:flex-end}
+#azHome .azCol{flex:1 1 0;max-width:44px;min-width:0;text-align:center;position:relative}
+#azHome .azCol em{display:block;font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#azHome .azCol i{display:flex;align-items:flex-end;justify-content:center;height:84px;border-bottom:1px solid #9fb0d4;margin:3px 0}
+#azHome .azCol u{display:block;width:100%;max-width:24px;background:#0a4fe0;border-radius:4px 4px 0 0}
+#azHome .azCol span{font-size:13px;color:#4a5a80}
+#azHome .azCol:hover::after{content:attr(data-tip);position:absolute;z-index:5;bottom:100%;left:50%;transform:translateX(-50%);background:#10214d;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;pointer-events:none}
+#azHome .azCol:first-child:hover::after{left:0;transform:none}
+#azHome .azCol:last-child:hover::after{left:auto;right:0;transform:none}
+#azHome .azBar{display:grid;grid-template-columns:92px 1fr 40px;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}
+#azHome .azBar i{display:block;height:14px}
+#azHome .azBar u{display:block;height:100%;background:#0a4fe0;border-radius:0 4px 4px 0}
+#azHome .azBar b{text-align:right;font-variant-numeric:tabular-nums}
+#azHome .azAll{margin-bottom:16px}
+#azHome .azAll .azCols{margin-top:14px}
 #azHome .azEmpty{padding:26px 0;text-align:center;color:#4a5a80;border-top:1px solid #e6ecf8}
 body[data-azn] #adminNav:not(.hidden){display:flex;flex-direction:column}
 body[data-azn] #adminNav .navItem{order:8}
@@ -62,7 +83,7 @@ body[data-azn=short] #adminNav .navItem.azSub:not(.active){display:none!importan
 body[data-azn] #azMoreNav{display:block;width:auto;text-align:left;font:inherit;color:inherit;background:none;border:0;opacity:.85;cursor:pointer}
 @media(max-width:720px){
 #azHome .azTabs{gap:8px}#azHome .azTab{padding:12px 10px}#azHome .azTab b{font-size:28px}#azHome .azTab span{font-size:14px;line-height:1.25;display:block}
-#azHome .azPanel{padding:16px}#azHome .azHead{flex-direction:column;gap:4px}#azHome a.azWa{padding:8px 14px}
+#azHome .azPanel{padding:16px}#azHome .azDet{grid-template-columns:1fr;padding:14px}#azHome .azHead{flex-direction:column;gap:4px}#azHome a.azWa{padding:8px 14px}
 }
 `;
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(m){return '&#'+m.charCodeAt(0)+';'})}
@@ -75,6 +96,23 @@ function phone(w){var n=String(w||'').replace(/\D/g,'');if(!n)return '';if(n.ind
 function tasks(d){return (window.tasksForDay&&window.tasksForDay(d))||[]}
 function sent(){try{var o=JSON.parse(get('azSent','{}'));return o&&o.d===iso(0)?o:{d:iso(0),x:{}}}catch(e){return {d:iso(0),x:{}}}}
 function msg(k){return get('azMsg_'+k,'')||G[k].m}
+function doneOf(m,d){var n=tasks(d).length,st=(m.checks||{})[d]||{},c=0;for(var i=0;i<n;i++)if(st[i]===true)c++;return {c:c,n:n}}
+function cols(a){return '<div class="azCols" role="img" aria-label="'+esc(a.map(function(c){return c.tip}).join('; '))+'">'+a.map(function(c){return '<div class="azCol" data-tip="'+esc(c.tip)+'"><em>'+c.t+'</em><i><u style="height:'+(c.v*100).toFixed(1)+'%"></u></i><span>'+c.x+'</span></div>'}).join('')+'</div>'}
+function overall(){
+  var a=[],max=1,d;for(d=1;d<=14;d++){var k=S.rows.filter(function(r){var x=doneOf(r.m,d);return x.n&&x.c>=x.n}).length;a.push([d,k]);max=Math.max(max,k)}
+  var mulai=S.rows.filter(function(r){return r.g!=='belum'}).length;
+  return '<div class="azPanel azAll"><h3 style="margin:0 0 2px;font-size:20px">Berapa member yang menyelesaikan tiap hari?</h3><p>'+mulai+' dari '+S.rows.length+' member pernah mulai. Grafik Hari 1 sampai 14, dihitung dari daftar tugas yang berlaku sekarang.</p>'
+  +cols(a.map(function(x){return {x:x[0],t:x[1],v:x[1]/max,tip:'Hari '+x[0]+': '+x[1]+' member selesai'}}))+'</div>';
+}
+function detail(r){
+  var m=r.m,to=Math.max(7,r.d),a=[],d;for(d=Math.max(1,to-13);d<=to;d++){var x=doneOf(m,d);a.push({x:d,t:x.c+'/'+x.n,v:x.n?x.c/x.n:0,tip:'Hari '+d+': '+x.c+' dari '+x.n+' tugas'})}
+  var log=m.activityLog||[],sum=function(k){return log.reduce(function(n,y){return n+Number(y[k]||0)},0)};
+  var b=[['Japri',sum('japri')],['Follow-up',sum('follow')],['Percakapan',sum('conv')],['Penawaran',sum('offer')],['Lead dicatat',(m.leads||[]).length],['Closing',(m.closingData||[]).length]];
+  var max=Math.max.apply(null,b.map(function(y){return y[1]})),last=log.map(function(y){return String(y.date||'')}).sort().pop();
+  return '<div class="azDet"><div><h4>Tugas selesai per hari program</h4>'+cols(a)+'</div><div><h4>Aktivitas jualan yang dilaporkan</h4>'
+  +(max?b.map(function(y){return '<div class="azBar"><span>'+y[0]+'</span><i><u style="width:'+(y[1]/max*100).toFixed(1)+'%"></u></i><b>'+y[1]+'</b></div>'}).join(''):'<p>Belum ada aktivitas yang dilaporkan.</p>')
+  +(last?'<p>Laporan terakhir: '+esc(last.split('-').reverse().join('/'))+'</p>':'')+'</div></div>';
+}
 function model(){
   var a=all().filter(function(m){return m.role!=='super_admin'&&m.role!=='admin'}),ok=a.filter(function(m){return m.status==='approved'}),seen={};
   ok.forEach(function(m){var p=phone(m.wa);if(p)seen[p]=(seen[p]||0)+1});
@@ -87,7 +125,7 @@ function model(){
     if(nl||(m.activityLog||[]).some(function(x){return String(x.date||'')>=from}))rep++;
     baru+=nl;lead+=ls.length;trx+=cl.length;cl.forEach(function(x){pax+=Number(x.pax||0)});
     var p=phone(m.wa);
-    return {id:String(m.id),name:m.name||'(tanpa nama)',p:p,d:d,n:n,c:c,dup:p&&seen[p]>1,g:!any?'belum':(n&&c>=n&&d<60?'siap':'bantu')};
+    return {m:m,id:String(m.id),name:m.name||'(tanpa nama)',p:p,d:d,n:n,c:c,dup:p&&seen[p]>1,g:!any?'belum':(n&&c>=n&&d<60?'siap':'bantu')};
   });
   return {rows:rows,pend:a.filter(function(m){return m.status==='pending'}).length,rep:rep,baru:baru,lead:lead,trx:trx,pax:pax};
 }
@@ -103,7 +141,7 @@ function drawList(){
   el.innerHTML=(L.length?L.slice(0,S.n).map(function(r){
     var s=r.g==='belum'?'Belum mulai':'Hari '+r.d+', '+r.c+' dari '+r.n+' tugas selesai';
     if(r.dup)s+=' · nomor dipakai lebih dari 1 akun';if(x[r.id])s+=' · WhatsApp dibuka '+x[r.id];
-    return '<div class="azRow'+(x[r.id]?' done':'')+'"><div class="azWho"><b>'+esc(r.name)+'</b><small>'+esc(s)+'</small></div>'+(r.p?'<a class="azWa" target="_blank" rel="noopener" data-id="'+esc(r.id)+'" href="'+esc(link(r))+'" aria-label="WhatsApp '+esc(r.name)+'">WhatsApp</a>':'<small>Nomor tidak valid</small>')+'</div>'}).join('')
+    return '<div class="azRow'+(x[r.id]?' done':'')+'"><div class="azWho"><button type="button" data-z="open" data-v="'+esc(r.id)+'" aria-expanded="'+(S.open===r.id)+'"><b>'+esc(r.name)+'</b>'+(r.g==='belum'?'':'<span class="azTrack"><u style="width:'+(r.n?r.c/r.n*100:0).toFixed(1)+'%"></u></span>')+'<small>'+esc(s)+'</small> <span class="azSee">'+(S.open===r.id?'Tutup grafik':'Lihat grafik')+'</span></button></div>'+(r.p?'<a class="azWa" target="_blank" rel="noopener" data-id="'+esc(r.id)+'" href="'+esc(link(r))+'" aria-label="WhatsApp '+esc(r.name)+'">WhatsApp</a>':'<small>Nomor tidak valid</small>')+'</div>'+(S.open===r.id?detail(r):'')}).join('')
     :'<div class="azEmpty">'+(S.q.trim()?'Tidak ada member yang cocok.':'Tidak ada member di kelompok ini.')+'</div>')
     +(L.length>S.n?'<button type="button" class="azMore" data-z="more">Tampilkan '+Math.min(PER,L.length-S.n)+' lagi (sisa '+(L.length-S.n)+')</button>':'');
 }
@@ -113,7 +151,7 @@ function draw(){
   +(M.pend?'<div class="azWarn"><span>'+M.pend+' pendaftaran menunggu persetujuan</span><button type="button" class="azLink" data-z="members">Periksa</button></div>':'')
   +'<div class="azTabs">'+['siap','bantu','belum'].map(function(k){return '<button type="button" class="azTab" data-z="tab" data-v="'+k+'" aria-pressed="'+(S.tab===k)+'"><b>'+cnt(k)+'</b><span>'+G[k].t+'</span></button>'}).join('')+'</div>'
   +'<div class="azSales"><span>7 hari terakhir: <b>'+M.rep+'</b> member lapor, <b>'+M.baru+'</b> lead baru</span><span>Total: <b>'+M.lead+'</b> lead, <b>'+M.trx+'</b> transaksi closing (<b>'+M.pax+'</b> jamaah)</span></div>'
-  +'<div class="azPanel"><div class="azHead"><div><h3>'+g.t+'</h3><p>'+g.d+'</p></div>'+(S.tab==='semua'?'':'<button type="button" class="azLink" data-z="tab" data-v="semua">Lihat semua member</button>')+'</div>'
+  +overall()+'<div class="azPanel"><div class="azHead"><div><h3>'+g.t+'</h3><p>'+g.d+'</p></div>'+(S.tab==='semua'?'':'<button type="button" class="azLink" data-z="tab" data-v="semua">Lihat semua member</button>')+'</div>'
   +'<input type="search" id="azQ" aria-label="Cari member" placeholder="Cari nama atau nomor dari semua member" value="'+esc(S.q)+'">'
   +(S.tab==='semua'?'':'<details><summary>Lihat atau ubah pesan WhatsApp</summary><textarea id="azMsg" aria-label="Pesan WhatsApp">'+esc(msg(S.tab))+'</textarea><p>[nama] dan [hari] terisi otomatis. <button type="button" class="azLink" data-z="reset">Kembalikan pesan awal</button></p></details>')
   +'<div id="azList"></div></div>';
@@ -142,6 +180,7 @@ function tick(){
 }
 var Z={
   tab:function(v){S.tab=v;S.q='';S.n=PER;draw()},
+  open:function(v){S.open=S.open===v?'':v;drawList()},
   more:function(){S.n+=PER;drawList()},
   members:function(){window.showPage('members')},
   reset:function(){put('azMsg_'+S.tab,'');document.getElementById('azMsg').value=G[S.tab].m;drawList()}
