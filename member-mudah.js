@@ -70,6 +70,15 @@ body[data-ez=memberDashboard] #memberScheduleWebinarCard{order:2;width:100%;max-
 html body #memberVideoSection .vmCard{border-radius:14px}
 html body #memberVideoSection .vmBody h4{font-size:17px}
 @media(min-width:641px){#memberVideoSection:has(.vmGrid){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#memberVideoSection:has(.vmGrid)>.vmHead,#memberVideoSection:has(.vmGrid)>.vmMore{grid-column:1/-1;margin:0}#memberVideoSection:has(.vmGrid)>.vmFeatured,#memberVideoSection>.vmGrid{display:contents}}
+#memberVideoSection .vmPlayer iframe{pointer-events:none}
+#memberVideoSection .ezPlay{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;background:transparent;cursor:pointer}
+#memberVideoSection .ezPlay:focus-visible{outline:4px solid #ffc928;outline-offset:-4px}
+#ezVideo{position:fixed;inset:0;z-index:50001;display:flex;align-items:center;justify-content:center;background:rgba(5,12,35,.86);padding:12px}
+#ezVideo .ezvBox{width:min(100%,1000px,calc((100vh - 110px)*16/9))}
+#ezVideo .ezvTop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px;color:#fff;font-size:19px;font-weight:800;line-height:1.3}
+#ezVideo .ezvTop button{flex:0 0 auto;min-height:48px;padding:8px 18px;border:0;border-radius:12px;background:#fff;color:#10214d;font:inherit;font-size:18px;cursor:pointer}
+#ezVideo .ezvTop button:focus-visible{outline:4px solid #ffc928;outline-offset:2px}
+#ezVideo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
 html body #page-reward .three>.panel{margin:0!important}
 @media(max-width:380px){#ezScreen .step{grid-template-columns:64px 1fr 64px}#ezScreen .big{font-size:25px}}
 `;
@@ -161,7 +170,8 @@ function tick(){
   if(u&&p!==S.page){S.page=p;if(S.classic!==p)S.classic='';S.idx=-1;S.form=null;S.dirty=false;S.saved=false;S.L=null;S.msg=S.err='';S.sig=''}
   var on=!!(u&&PAGES[p]&&S.classic!==p);
   if(on)document.body.setAttribute('data-ez',p);else document.body.removeAttribute('data-ez');
-  if(!u){S.page='';S.sig='';box.innerHTML='';return}
+  if(!u){closeVideo();S.page='';S.sig='';box.innerHTML='';return}
+  playButtons();
   if(on&&!S.busy&&!S.dirty&&S.sig!==sig())draw();
   var N={memberDashboard:'🏠  Beranda',program:'✅  Tugas Hari Ini',activity:'📝  Catat Jualan',leads:'🙋  Calon Jamaah',reward:'🏆  Hadiah'};
   Object.keys(N).forEach(function(k){var e=document.querySelector('#memberNav .navItem[data-page="'+k+'"]');if(e&&e.textContent!==N[k])e.textContent=N[k]});
@@ -199,6 +209,19 @@ var ACT={
   all:function(){S.all=true;draw()}
 };
 function step(k,n){S.form[k]=Math.max(0,(Number(S.form[k])||0)+n);S.dirty=true;document.getElementById('ez_'+k).value=S.form[k]}
+/* V40: video dibuka sebagai pop up besar, ukuran sama untuk semua video */
+function playButtons(){document.querySelectorAll('#memberVideoSection .vmPlayer').forEach(function(p){
+  if(p.querySelector('.ezPlay'))return;var f=p.querySelector('iframe'),b=document.createElement('button');if(!f)return;f.tabIndex=-1;
+  b.type='button';b.className='ezPlay';b.setAttribute('aria-label','Putar video '+(f.title||''));b.onclick=function(){openVideo(f,b)};p.appendChild(b)})}
+function openVideo(f,from){
+  var m=String(f.src).match(/\/embed\/([\w-]{11})/);if(!m)return;closeVideo();
+  var o=document.createElement('div');o.id='ezVideo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',f.title||'Video');
+  o.innerHTML='<div class="ezvBox"><div class="ezvTop"><span>'+esc(f.title||'Video')+'</span><button type="button">✕ Tutup</button></div><iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&rel=0&playsinline=1" title="'+esc(f.title||'Video')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+  o.onclick=function(e){if(e.target===o||e.target.closest('button'))closeVideo()};o._from=from;
+  document.body.appendChild(o);document.addEventListener('keydown',escVideo);o.querySelector('button').focus();
+}
+function escVideo(e){if(e.key==='Escape')closeVideo()}
+function closeVideo(){var o=document.getElementById('ezVideo');if(!o)return;o.remove();document.removeEventListener('keydown',escVideo);if(o._from&&o._from.isConnected)o._from.focus()}
 function boot(){
   var st=document.createElement('style');st.id='memberMudahV33';st.textContent=CSS;document.head.appendChild(st);
   var ref=document.getElementById('page-memberDashboard');box=document.createElement('div');box.id='ezScreen';ref.parentNode.insertBefore(box,ref);
