@@ -53,7 +53,9 @@ html body.mtheme .page.active input:not([type=checkbox]):not([type=radio]),html 
 html body.mtheme .page.active .title p,html body.mtheme .page.active p,html body.mtheme .page.active .muted,html body.mtheme .page.active .notice,html body.mtheme .page.active td,html body.mtheme .page.active .small,html body.mtheme .page.active .empty,html body.mtheme .page.active .pill{font-size:18px!important;line-height:1.45}
 html body.mtheme .page.active th,html body.mtheme .page.active .label,html body.mtheme .page.active .card .label{font-size:16px!important}
 html body.mtheme .page.active .btn,html body.mtheme .page.active .reportTab,html body.mtheme .page.active .btnMini,html body.mtheme .page.active .linkBtns a{font-size:18px!important;min-height:56px!important;display:inline-flex;align-items:center;justify-content:center}
-#ezBack{display:none}
+#ezBack,#ezHelp{display:none}
+body.mtheme:not([data-ez]) #ezHelp{display:block;max-width:680px;margin:20px auto 0}
+#ezHelp a{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;padding:14px 18px;margin:0 0 12px;border-radius:16px;border:2px solid #0b7a3e;background:#fff;color:#0b6a36;font-size:21px;font-weight:800;line-height:1.25;text-align:center;text-decoration:none;box-sizing:border-box}
 body.mtheme:not([data-ez]) #ezBack{display:block;margin:0 0 14px;min-height:56px;padding:10px 18px;border-radius:16px;border:2px solid #9fb4dd;background:#fff;color:#10214d;font-size:19px;font-weight:800}
 html body #memberPopupOverlay{padding:12px!important}
 html body #memberPopupOverlay .popupBox{width:fit-content!important;max-width:min(860px,100%)!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;padding:10px!important}
@@ -164,6 +166,9 @@ function open(p){S.classic='';S.msg=S.err='';S.idx=-1;S.list=false;S.form=null;S
 function classic(p){S.classic=p;tick();window.scrollTo(0,0)}
 function err(m){var e=document.getElementById('ezErr');if(e){e.innerHTML='<div class="no" role="alert">'+esc(m)+'</div>';e.scrollIntoView({block:'center'})}}
 
+/* tombol Chat Admin di menu yang tidak memakai layar mudah (Materi, Hadiah, Profil, Closing, laporan) */
+function helpAll(u){var h=document.getElementById('ezHelp'),k=u.name||'';if(!h){h=document.createElement('div');h.id='ezHelp';box.parentNode.appendChild(h)}if(h.getAttribute('data-n')!==k||!h.firstChild){h.setAttribute('data-n',k);h.innerHTML=help()}}
+
 /* pantau halaman aktif; gambar ulang hanya kalau datanya berubah dan member tidak sedang mengetik */
 function tick(){
   var u=me(),a=document.querySelector('.page.active'),p=a?a.id.slice(5):'';
@@ -172,6 +177,7 @@ function tick(){
   if(on)document.body.setAttribute('data-ez',p);else document.body.removeAttribute('data-ez');
   if(!u){closeVideo();S.page='';S.sig='';box.innerHTML='';return}
   playButtons();
+  helpAll(u);
   if(on&&!S.busy&&!S.dirty&&S.sig!==sig())draw();
   var N={memberDashboard:'🏠  Beranda',program:'✅  Tugas Hari Ini',activity:'📝  Catat Jualan',leads:'🙋  Calon Jamaah',reward:'🏆  Hadiah'};
   Object.keys(N).forEach(function(k){var e=document.querySelector('#memberNav .navItem[data-page="'+k+'"]');if(e&&e.textContent!==N[k])e.textContent=N[k]});
