@@ -1,6 +1,6 @@
 /* TAMPILAN MUDAH ADMIN V34 (2026-12-29) - Beranda = daftar kerja harian, menu dibuat ringkas.
    Hanya tampilan: tidak menulis apa pun ke Supabase. Tampilan member tidak terpengaruh.
-   Untuk kembali ke tampilan lama: klik "Tampilan lama", atau hapus baris <script src="admin-mudah.js"> di akhir index.html. */
+   Untuk mematikan: hapus baris <script src="admin-mudah.js"> di akhir index.html. */
 (function(){
 'use strict';
 var MAIN={adminDashboard:'Beranda',members:'Member',adminLeads:'Penjualan',checklists:'Program'};
@@ -50,8 +50,6 @@ body[data-az=home] #azHome{display:block}
 #azHome .azRow.done a.azWa{background:#fff;color:#0b6a36;box-shadow:inset 0 0 0 2px #0b7a3e}
 #azHome .azMore{width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1px solid #9fb0d4;background:#fff;color:#10214d;font-weight:700;font-size:16px}
 #azHome .azEmpty{padding:26px 0;text-align:center;color:#4a5a80;border-top:1px solid #e6ecf8}
-#azOldBack{display:none}
-body[data-az=old] #azOldBack{display:inline-flex;align-items:center;min-height:44px;margin:0 0 14px;border:1px solid #9fb0d4;border-radius:12px;background:#fff;color:#10214d;font-weight:700;padding:8px 16px;font-size:15px;cursor:pointer}
 body[data-azn] #adminNav:not(.hidden){display:flex;flex-direction:column}
 body[data-azn] #adminNav .navItem{order:8}
 body[data-azn] #adminNav .navItem[data-page=adminDashboard]{order:1}
@@ -111,7 +109,7 @@ function drawList(){
 }
 function draw(){
   var M=model(),g=G[S.tab],cnt=function(k){return M.rows.filter(function(r){return r.g===k}).length};S.rows=M.rows;
-  home.innerHTML='<div class="azTop"><div><h2>Siapa yang dihubungi hari ini?</h2><p>'+M.rows.length+' member aktif. Mulai dari yang paling dekat untuk lanjut.</p></div><button type="button" class="azLink" data-z="old">Tampilan lama</button></div>'
+  home.innerHTML='<div class="azTop"><div><h2>Siapa yang dihubungi hari ini?</h2><p>'+M.rows.length+' member aktif. Mulai dari yang paling dekat untuk lanjut.</p></div></div>'
   +(M.pend?'<div class="azWarn"><span>'+M.pend+' pendaftaran menunggu persetujuan</span><button type="button" class="azLink" data-z="members">Periksa</button></div>':'')
   +'<div class="azTabs">'+['siap','bantu','belum'].map(function(k){return '<button type="button" class="azTab" data-z="tab" data-v="'+k+'" aria-pressed="'+(S.tab===k)+'"><b>'+cnt(k)+'</b><span>'+G[k].t+'</span></button>'}).join('')+'</div>'
   +'<div class="azSales"><span>7 hari terakhir: <b>'+M.rep+'</b> member lapor, <b>'+M.baru+'</b> lead baru</span><span>Total: <b>'+M.lead+'</b> lead, <b>'+M.trx+'</b> transaksi closing (<b>'+M.pax+'</b> jamaah)</span></div>'
@@ -128,17 +126,14 @@ function nav(on){
   if(!on){document.body.removeAttribute('data-azn');return}
   document.body.setAttribute('data-azn',S.more?'all':'short');
   n.querySelectorAll('.navItem[data-page]').forEach(function(e){var k=MAIN[e.dataset.page];
-    if(e.dataset.azo==null)e.dataset.azo=e.textContent;
     if(k){if(e.textContent!==k)e.textContent=k}else if(!e.classList.contains('azSub'))e.classList.add('azSub')});
   var b=document.getElementById('azMoreNav');
   if(!b||b.parentNode!==n){b=document.createElement('button');b.id='azMoreNav';b.type='button';b.className='navItem';b.onclick=function(e){e.stopPropagation();S.more=!S.more;tick()};n.appendChild(b)}
   var t=S.more?'Tutup lainnya':'Lainnya';if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-expanded',String(S.more));
 }
-function unnav(){document.querySelectorAll('#adminNav .navItem[data-azo]').forEach(function(e){e.textContent=e.dataset.azo;delete e.dataset.azo})}
 function tick(){
-  var old=get('azOld','')==='1',on=admin();
+  var on=admin();
   if(!on){document.body.removeAttribute('data-az');nav(false);return}
-  if(old){document.body.setAttribute('data-az','old');nav(false);unnav();return}
   document.body.setAttribute('data-az','home');nav(true);
   var p=document.getElementById('page-adminDashboard');
   if(!p||!p.classList.contains('active')||!all().length||!tasks(1).length)return;
@@ -148,7 +143,6 @@ function tick(){
 var Z={
   tab:function(v){S.tab=v;S.q='';S.n=PER;draw()},
   more:function(){S.n+=PER;drawList()},
-  old:function(){put('azOld','1');tick();window.scrollTo(0,0)},
   members:function(){window.showPage('members')},
   reset:function(){put('azMsg_'+S.tab,'');document.getElementById('azMsg').value=G[S.tab].m;drawList()}
 };
@@ -156,7 +150,6 @@ function boot(){
   var p=document.getElementById('page-adminDashboard');if(!p)return;
   var st=document.createElement('style');st.id='adminMudahV34';st.textContent=CSS;document.head.appendChild(st);
   home=document.createElement('div');home.id='azHome';home.innerHTML='<p>Memuat data member...</p>';p.insertBefore(home,p.firstChild);
-  var b=document.createElement('button');b.id='azOldBack';b.type='button';b.textContent='Pakai tampilan baru';b.onclick=function(){put('azOld','');S.sig='';tick()};p.insertBefore(b,p.firstChild);
   home.addEventListener('click',function(e){
     var w=e.target.closest('a.azWa');
     if(w){var o=sent(),t=new Date();o.x[w.dataset.id]=String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0');put('azSent',JSON.stringify(o));setTimeout(function(){drawList()},400);return}
